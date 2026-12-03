@@ -7,14 +7,13 @@ import { FONT, EASE, c, fine } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Clubes "Fichas en riel" (comparador C6, referencia Ivan Colman): una ficha por
-// club en un riel horizontal, del club actual hacia atrás. Banda con años y
-// número de etapa, escudo en un aro (el actual iluminado), nombre, país y
-// vínculo o títulos. Flechas con scrollTo (nunca scrollIntoView) y barra de avance.
-// Colores del tema (brand.*), así sigue a PALETTE de theme.js.
 
 const pad = (n) => String(n).padStart(2, '0')
 const GAP = 16
+// Ancho de cada ficha según cuántas entran enteras en el riel: nunca queda una
+// cortada en el borde del viewport (1 en móvil → 5 en escritorio ancho).
+const per = (n) => (n === 1 ? '0 0 100%' : `0 0 calc((100% - ${(n - 1) * GAP}px) / ${n})`)
+const CARD_FLEX = { base: per(1), sm: per(2), md: per(3), lg: per(4), xl: per(5) }
 
 const Arrow = ({ d }) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={d} /></svg>
@@ -27,7 +26,7 @@ function Fixture({ club, k, total }) {
   return (
     <Flex
       as="article" role="listitem" data-card direction="column" position="relative" overflow="hidden" minW={0}
-      flex={{ base: '0 0 72vw', md: '0 0 clamp(230px, 19vw, 280px)' }} sx={{ scrollSnapAlign: 'start' }}
+      flex={CARD_FLEX} sx={{ scrollSnapAlign: 'start' }}
       border="1px solid" borderColor={cur ? c('bone') : c('amberLight')} borderRadius="6px" bg={c('brown')}
       __css={fine({
         transition: `border-color .3s ${EASE}, transform .35s ${EASE}`,
@@ -36,26 +35,26 @@ function Fixture({ club, k, total }) {
       })}
     >
       <Flex
-        as="header" justify="space-between" align="center" px="16px" py="13px" borderBottom="1px solid" borderColor={c('amberLight')}
-        fontSize="11px" fontWeight={700} letterSpacing=".18em" textTransform="uppercase" color={cur ? c('dorado') : c('gray')} bg={cur ? c('bgRef') : 'transparent'}
+        as="header" justify="space-between" align="center" px="16px" py="12px" minH="46px" borderBottom="1px solid" borderColor={c('amberLight')}
+        fontSize="11px" fontWeight={700} letterSpacing=".14em" lineHeight={1.35} textTransform="uppercase" color={cur ? c('dorado') : c('gray')} bg={cur ? c('bgRef') : 'transparent'}
       >
-        <Text as="span" minW={0} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">{years}</Text>
+        <Text as="span" minW={0} noOfLines={2}>{years}</Text>
         <Text as="b" opacity={0.8} flex="none" ml="8px">{pad(total - k)}</Text>
       </Flex>
 
-      <Flex position="relative" flex={1} minH="210px" direction="column" align="center" textAlign="center" pt="22px" px="16px" pb="26px">
+      <Flex position="relative" flex={1} minH={{ base: '240px', md: '230px' }} direction="column" align="center" textAlign="center" pt={{ base: '28px', md: '22px' }} px="16px" pb="26px">
         <Image
-          src={club.logo} alt="" aria-hidden="true" loading="lazy" position="absolute" left="50%" bottom="-40px" boxSize="220px" ml="-110px"
+          src={club.logo} alt="" aria-hidden="true" loading="lazy" position="absolute" left="50%" bottom="-40px" boxSize="200px" ml="-100px"
           objectFit="contain" opacity={cur ? 0.12 : 0.07} pointerEvents="none" sx={{ filter: 'grayscale(1)' }}
         />
         <Flex
-          data-ring position="relative" boxSize="84px" borderRadius="full" border="1.5px solid" borderColor={c('bone')} align="center" justify="center" bg={c('brown')}
+          data-ring position="relative" flex="none" boxSize={{ base: '96px', md: '84px' }} borderRadius="full" border="1.5px solid" borderColor={c('bone')} align="center" justify="center" bg={c('brown')}
           boxShadow={cur ? `0 0 0 6px ${c('bgRef')}, 0 0 30px 4px ${c('dorado')}55` : 'none'}
           transition={`transform .35s ${EASE}`}
         >
-          <Image src={club.logo} alt={`Escudo de ${club.name}`} loading="lazy" boxSize="52px" objectFit="contain" />
+          <Image src={club.logo} alt={`Escudo de ${club.name}`} loading="lazy" boxSize={{ base: '60px', md: '52px' }} objectFit="contain" />
         </Flex>
-        <Heading as="h4" position="relative" mt="20px" fontFamily="inherit" fontSize="17px" fontWeight={700} letterSpacing=".06em" textTransform="uppercase" color={c('bone')} lineHeight={1.1}>
+        <Heading as="h4" position="relative" mt="20px" maxW="100%" fontFamily="inherit" fontSize={{ base: '18px', md: '16px', xl: '17px' }} sx={{ textWrap: 'balance' }} fontWeight={700} letterSpacing=".06em" textTransform="uppercase" color={c('bone')} lineHeight={1.1}>
           {club.name}
         </Heading>
         <Text position="relative" mt="6px" fontSize="11px" fontWeight={700} letterSpacing=".2em" textTransform="uppercase" color={c('dorado')}>{club.country}</Text>
@@ -141,16 +140,12 @@ export function ClubsFichas() {
 
       <Flex
         ref={railRef} role="list" tabIndex={0} aria-label="Clubes de su carrera" onScroll={update} onKeyDown={onKey}
-        gap={`${GAP}px`} overflowX="auto" pt="4px" px="2px" pb="6px" mx="-2px"
-        sx={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
+        gap={`${GAP}px`} overflowX="auto" overflowY="hidden" pt="6px" pb="30px"
+        sx={{ scrollSnapType: 'x mandatory', scrollPaddingInline: 0, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
         _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
       >
         {clubs.map((club, k) => <Fixture key={club.name} club={club} k={k} total={clubs.length} />)}
       </Flex>
-
-      <Box aria-hidden="true" mt="22px" h="2px" bg={c('amberLight')} position="relative" overflow="hidden">
-        <Box position="absolute" inset={0} bg={c('dorado')} transformOrigin="left" transition={`transform .3s ${EASE}`} style={{ transform: `scaleX(${edge.p})` }} />
-      </Box>
     </Box>
   )
 }

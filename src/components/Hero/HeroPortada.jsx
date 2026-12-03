@@ -12,11 +12,6 @@ import heroPhoto from '@assets/hero-portada.webp'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
 
-// Hero "Portada de revista" (kit claro C5, ajustado para JP):
-// texto a la izquierda como la tapa de una revista (cabecera, frase, nombre
-// en dos renglones, tres números y el matchbox de último / próximo partido)
-// y la foto de cancha a la derecha. En mobile la foto va arriba y el texto abajo.
-// Los colores salen del tema (brand.*), así sigue a PALETTE de theme.js.
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
 
@@ -78,8 +73,8 @@ const season = (label) => playerData.seasonStats.find((s) => s.label === label)?
 
 function Stat({ value, text, accent }) {
   return (
-    <Box borderTop="1px solid" borderColor={c('amberLight')} pt="12px">
-      <Text as="b" display="block" fontSize={{ base: '30px', tab: '46px' }} fontWeight={700} lineHeight={1} color={accent ? c('dorado') : c('amber')}>{value}</Text>
+    <Box borderTop="1px solid" borderColor={c('amberLight')} pt={{ base: '12px', tab: 'clamp(8px, calc(1.6 * var(--sv)), 12px)' }}>
+      <Text as="b" display="block" fontSize={{ base: '30px', tab: 'clamp(28px, min(3.4vw, calc(6.2 * var(--sv))), 46px)' }} fontWeight={700} lineHeight={1} color={accent ? c('dorado') : c('amber')}>{value}</Text>
       <Text as="small" display="block" mt="6px" fontSize={{ base: '9px', tab: '11px' }} letterSpacing={{ base: '.06em', tab: '.12em' }} textTransform="uppercase" color={c('gray')} lineHeight={1.4}>{text}</Text>
     </Box>
   )
@@ -108,7 +103,7 @@ export default function HeroPortada() {
       ref={rootRef}
       position="relative"
       h="calc(100 * var(--sv))"
-      minH={{ base: '760px', tab: '640px' }}
+      minH={{ base: '700px', tab: '560px' }}
       overflow="clip"
       bg={c('brown')}
       color={c('bone')}
@@ -121,37 +116,27 @@ export default function HeroPortada() {
       <Flex
         direction="column" justify="space-between" position="relative" zIndex={5} minW={0}
         gridRow={{ base: 2, tab: 'auto' }}
-        pt={{ base: '28px', tab: '100px' }} pb={{ base: '22px', tab: '50px' }} pl={{ base: '20px', tab: '60px' }} pr={{ base: '20px', tab: '70px' }}
-        sx={{ '@media (max-height: 780px) and (min-width: 821px)': { pt: '84px', pb: '36px' } }}
+        // Escritorio: deja libre la barra fija (~84px) y escala con el alto del viewport
+        pt={{ base: '24px', tab: 'calc(84px + clamp(8px, calc(3 * var(--sv)), 32px))' }}
+        pb={{ base: '20px', tab: 'clamp(20px, calc(5 * var(--sv)), 50px)' }}
+        pl={{ base: '20px', tab: '60px' }} pr={{ base: '20px', tab: '70px' }}
       >
         <Box>
-          <Flex data-rv display={{ base: 'none', tab: 'flex' }} justify="space-between" align="center" borderBottom="2px solid" borderColor={c('amber')} pb="12px" color={c('amber')} fontSize="11px" fontWeight={700} letterSpacing=".28em" textTransform="uppercase">
-            <span>{playerData.displayName} {playerData.fullName2} · Edición {year}</span>
-            <Text as="span" color={c('gray')} fontWeight={500}>N.º {playerData.number}</Text>
-          </Flex>
-
-          <Text data-rv mt={{ base: 0, tab: '26px' }} fontSize={{ base: '10px', tab: '13px' }} fontWeight={700} letterSpacing=".3em" textTransform="uppercase" color={c('dorado')}
-            sx={{ '@media (max-height: 780px) and (min-width: 821px)': { mt: '16px' } }}>
-            El {playerData.number} que desborda
-          </Text>
-
           <Heading data-rv as="h1" mt="10px" fontFamily="inherit" fontWeight={700} textTransform="uppercase" lineHeight={0.82} color={c('amber')}>
             <Text as="span" display="block" fontWeight={500} color={c('bone')}
-              fontSize={{ base: '8vw', tab: 'clamp(40px,5vw,84px)' }}
-              sx={{ '@media (max-height: 780px) and (min-width: 821px)': { fontSize: 'clamp(34px,4vw,64px)' } }}>
+              fontSize={{ base: '8vw', tab: 'clamp(30px, min(5vw, calc(7.5 * var(--sv))), 84px)' }}>
               {playerData.name}
             </Text>
             <Text as="span" display="block" ml="-.05em" whiteSpace={{ base: 'nowrap', tab: 'normal' }}
-              fontSize={{ base: '12.5vw', tab: 'clamp(72px,8.6vw,156px)' }}
-              sx={{ '@media (max-height: 780px) and (min-width: 821px)': { fontSize: 'clamp(64px,7.4vw,120px)' } }}>
+              fontSize={{ base: '12.5vw', tab: 'clamp(52px, min(8.6vw, calc(14 * var(--sv))), 156px)' }}>
               {surname}
             </Text>
           </Heading>
 
-          <Grid data-rv templateColumns="repeat(3, 1fr)" gap={{ base: '12px', tab: '22px' }} mt={{ base: '16px', tab: '28px' }}>
+          <Grid data-rv templateColumns="repeat(3, 1fr)" gap={{ base: '12px', tab: '22px' }} mt={{ base: '16px', tab: 'clamp(14px, calc(3 * var(--sv)), 28px)' }}>
             <Stat value={season('Partidos')} text="Partidos en la temporada" />
-            <Stat value={season('Goles')} text={`Goles con la camiseta ${playerData.number}`} accent />
-            <Stat value={season('Valoración')} text="Valoración promedio" />
+            <Stat value={season('Goles')} text={`Goles `} accent />
+            <Stat value={season('Valoración')} text="Valoración" />
           </Grid>
 
           <Text data-rv display="none" mt="26px" maxW="460px" color={c('gray')} fontSize="15px" lineHeight={1.6} fontWeight={300}
@@ -161,12 +146,7 @@ export default function HeroPortada() {
         </Box>
 
         <Box>
-          <Grid data-rv role="group" aria-label="Partidos" templateColumns="1fr 1fr" border="1px solid" borderColor={c('amberLight')} borderRadius="6px" overflow="hidden" mt={{ base: '16px', tab: '22px' }}>
-            <Ticket kind="last" match={matches.last} />
-            <Ticket kind="next" match={matches.next} />
-          </Grid>
-
-          <Flex data-rv align="center" justify="space-between" gap="20px" mt={{ base: '16px', tab: '26px' }}>
+          <Flex data-rv align="center" justify="space-between" gap="20px" mt={{ base: '14px', tab: 'clamp(12px, calc(2.6 * var(--sv)), 26px)' }}>
             <Flex align="center" gap="12px" fontSize={{ base: '10px', tab: '12px' }} fontWeight={500} letterSpacing=".12em" textTransform="uppercase">
               <Image src={playerData.logoCurrentClub} alt="" h={{ base: '30px', tab: '40px' }} w="auto" />
               <span>
@@ -184,6 +164,10 @@ export default function HeroPortada() {
               Ver jugadas
             </Link>
           </Flex>
+          <Grid data-rv role="group" aria-label="Partidos" templateColumns="1fr 1fr" border="1px solid" borderColor={c('amberLight')} borderRadius="6px" overflow="hidden" mt={{ base: '14px', tab: 'clamp(10px, calc(2.2 * var(--sv)), 22px)' }}>
+            <Ticket kind="last" match={matches.last} />
+            <Ticket kind="next" match={matches.next} />
+          </Grid>
         </Box>
       </Flex>
 

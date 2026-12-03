@@ -70,12 +70,13 @@ const theme = extendTheme({
   breakpoints,
   colors: { brand, dev },
   fonts: {
-    heading:   `'Rowan-Bold', sans-serif`,
+    heading:  "Nippo, 'Barlow', system-ui, sans-serif",
     body:      `'Barlow', sans-serif`,
     mono:      `'Rowan-Light', monospace`,
   },
   styles: {
     global: {
+      ':root': { '--sv': '1vh', '@supports (height: 1svh)': { '--sv': '1svh' } },
       'html, body': {
         bg: brand.dark,
         color: brand.bone,

@@ -6,13 +6,6 @@ import useMatches from '../../hooks/useMatches'
 import { teamCode, shieldOf } from '../../utils/matches'
 import { FONT, EASE, c, fine } from '../../utils/ui'
 
-// Navbar "Cajón con partido" (kit claro C6, elegido para JP):
-// barra con el dorsal en círculo, apellido, posición y club, "Contacto" y un botón
-// hamburguesa. El botón abre un cajón desde la derecha con las secciones numeradas
-// (marca la activa), el próximo partido con escudos y botones a las redes.
-// Transparente arriba y con fondo al bajar. Los colores salen del tema (brand.*).
-
-
 const LINKS = [
   { label: 'Inicio', href: '#hero' },
   { label: 'Estadísticas', href: '#estadisticas' },
@@ -31,12 +24,16 @@ function go(href) {
 
 function Crest({ team }) {
   const src = shieldOf(team)
-  if (src) return <Image src={src} alt={`Escudo de ${team.name}`} boxSize="42px" objectFit="contain" />
-  return <Box as="i" aria-hidden="true" boxSize="42px" borderRadius="full" bg="rgba(255,255,255,0.15)" display="grid" placeItems="center" fontStyle="normal" fontSize="18px">{(team?.name || '?').charAt(0)}</Box>
+  const size = 'clamp(28px, calc(5.5 * var(--sv)), 42px)'
+  if (src) return <Image src={src} alt={`Escudo de ${team.name}`} boxSize={size} objectFit="contain" />
+  return <Box as="i" aria-hidden="true" boxSize={size} borderRadius="full" bg="rgba(255,255,255,0.15)" display="grid" placeItems="center" fontStyle="normal" fontSize="18px">{(team?.name || '?').charAt(0)}</Box>
 }
 
 const caps = { textTransform: 'uppercase', fontWeight: 500 }
-const Kicker = ({ children }) => <Text fontSize="10px" letterSpacing=".3em" opacity={0.65} mb="12px" sx={caps}>{children}</Text>
+// Medidas del cajón que escalan con el alto del viewport (--sv = 1svh), para que
+// enlaces, próximo partido y redes entren enteros sin scroll en pantallas bajas.
+const vh = (min, k, max) => `clamp(${min}px, calc(${k} * var(--sv)), ${max}px)`
+const Kicker = ({ children }) => <Text fontSize="10px" letterSpacing=".3em" opacity={0.65} mb={vh(6, 1.4, 12)} sx={caps}>{children}</Text>
 
 export default function NavbarCajon() {
   const [open, setOpen] = useState(false)
@@ -109,11 +106,8 @@ export default function NavbarCajon() {
         transition={`background .45s ${EASE}, box-shadow .45s ${EASE}, padding .45s ${EASE}`}
       >
         <Link href="#hero" onClick={(e) => click(e, '#hero')} aria-label={`Inicio · ${playerData.shortName}`} display="flex" alignItems="center" gap="12px" color="inherit" _hover={{ textDecoration: 'none' }}>
-          <Box as="b" boxSize="44px" borderRadius="full" bg={c('dorado')} color="#fff" display="grid" placeItems="center" fontSize="18px" fontWeight={700}>{playerData.number}</Box>
-          <Box display={{ base: 'none', md: 'block' }} fontWeight={700} fontSize="14px" letterSpacing=".12em" lineHeight={1.1} textTransform="uppercase">
-            {surname}
-            <Text as="small" display="block" mt="2px" fontSize="10px" letterSpacing=".2em" opacity={0.7} sx={caps}>{playerData.position} · {playerData.currentClub}</Text>
-          </Box>
+          <Box as="b" boxSize="44px" borderRadius="full" bg={c('dorado')} color="#fff" display="grid" placeItems="center" fontSize="26px" fontWeight={700}>{playerData.number}</Box>
+          
         </Link>
 
         <Flex align="center" gap="14px">
@@ -145,9 +139,11 @@ export default function NavbarCajon() {
       <Flex
         as="aside" id="nv-drawer" role="dialog" aria-modal="true" aria-label="Menú" aria-hidden={!open}
         position="fixed" top={0} right={0} bottom={0} zIndex={1002} w="min(480px, 100%)" bg={c('orangeDark')} color="#fff" fontFamily={FONT}
-        direction="column" overflowY="auto" overflowX="hidden" px={{ base: '22px', md: '40px' }} pt={{ base: '86px', md: '100px' }} pb={{ base: '22px', md: '32px' }}
+        direction="column" overflowY="auto" overflowX="hidden" px={{ base: '22px', md: '40px' }}
+        // Arriba deja libre la barra fija (76px en móvil, 88px en escritorio)
+        pt={{ base: `calc(76px + ${vh(6, 1.6, 14)})`, lg: `calc(88px + ${vh(6, 1.8, 16)})` }} pb={vh(16, 3.2, 32)}
         transform={open ? 'none' : 'translateX(102%)'} visibility={open ? 'visible' : 'hidden'} transition={open ? `transform ${dur}` : `transform ${dur}, visibility 0s .7s`}
-        sx={{ '@media (prefers-reduced-motion: reduce)': { transition: 'none' } }}
+        sx={{ '--sv': '1vh', '@supports (height: 1svh)': { '--sv': '1svh' }, '@media (prefers-reduced-motion: reduce)': { transition: 'none' } }}
       >
         <Text as="span" aria-hidden="true" position="absolute" right="-30px" top="40px" fontWeight={700} lineHeight={0.8} fontSize={{ base: '260px', md: '340px' }} opacity={0.07} pointerEvents="none">
           {playerData.number}
@@ -157,8 +153,8 @@ export default function NavbarCajon() {
           {LINKS.map((l, i) => (
             <Flex
               key={l.href} as="a" href={l.href} tabIndex={open ? 0 : -1} onClick={(e) => click(e, l.href)} aria-current={active === l.href ? 'true' : undefined}
-              align="center" justify="space-between" py={{ base: '11px', md: '12px' }} borderBottom="1px solid rgba(255,255,255,0.18)" color="#fff" textDecoration="none"
-              fontWeight={700} lineHeight={1} fontSize={{ base: '32px', md: '38px' }} textTransform="uppercase"
+              align="center" justify="space-between" py={vh(6, 1.5, 12)} borderBottom="1px solid rgba(255,255,255,0.18)" color="#fff" textDecoration="none"
+              fontWeight={700} lineHeight={1} fontSize={{ base: vh(22, 4.4, 32), md: vh(22, 4.6, 38) }} textTransform="uppercase"
               opacity={open ? 1 : 0} transform={open ? 'none' : 'translateX(40px)'} transition={`transform .7s ${EASE} ${open ? 0.12 + i * 0.05 : 0}s, opacity .5s ${EASE} ${open ? 0.12 + i * 0.05 : 0}s`}
               _focusVisible={{ outline: '2px solid #fff', outlineOffset: '2px' }}
               _before={active === l.href ? { content: '""', w: '10px', h: '10px', borderRadius: 'full', bg: '#fff', mr: '12px', flexShrink: 0 } : undefined}
@@ -170,12 +166,12 @@ export default function NavbarCajon() {
           ))}
         </Box>
 
-        <Box mt="auto" pt="28px" position="relative">
+        <Box mt="auto" pt={vh(14, 3.5, 28)} position="relative">
           {next && (
             <>
               <Kicker>Próximo partido{next.competition ? ` · ${next.competition}` : ''}</Kicker>
               <Grid
-                templateColumns="1fr auto 1fr" alignItems="center" gap="10px" bg="rgba(255,255,255,0.08)" border="1px solid rgba(255,255,255,0.16)" borderRadius="16px" p="16px"
+                templateColumns="1fr auto 1fr" alignItems="center" gap="10px" bg="rgba(255,255,255,0.08)" border="1px solid rgba(255,255,255,0.16)" borderRadius="16px" p={vh(10, 2, 16)}
                 opacity={open ? 1 : 0} transform={open ? 'none' : 'translateY(20px)'} transition={`transform .7s ${EASE} .35s, opacity .5s ${EASE} .35s`}
               >
                 {[next.home, next.away].map((team, k) => (
@@ -185,16 +181,16 @@ export default function NavbarCajon() {
                 ))}
                 <Box gridColumn={2} gridRow={1} textAlign="center" fontSize="11px" letterSpacing=".16em" opacity={0.85} sx={caps}>
                   {next.date}
-                  <Text as="b" display="block" fontSize="28px" fontWeight={700} letterSpacing=".04em" my="2px">VS</Text>
+                  <Text as="b" display="block" fontSize={vh(20, 3.6, 28)} fontWeight={700} letterSpacing=".04em" my="2px">VS</Text>
                   {next.stadium}
                 </Box>
               </Grid>
             </>
           )}
-          <Flex gap="10px" mt="16px" opacity={open ? 1 : 0} transition="opacity .5s .45s">
+          <Flex gap="10px" mt={vh(10, 2, 16)} opacity={open ? 1 : 0} transition="opacity .5s .45s">
             {[ig && { l: 'Instagram', u: ig.url, icon: <FaInstagram aria-hidden="true" /> }, tm && { l: 'Transfermarkt', u: tm.url, icon: tm.image && <Image src={tm.image} alt="" boxSize="16px" /> }].filter(Boolean).map((b) => (
               <Link
-                key={b.l} href={b.u} isExternal tabIndex={open ? 0 : -1} flex={1} display="flex" alignItems="center" justifyContent="center" gap="8px" p="12px" borderRadius="12px" bg="#fff" color="#0B2C94"
+                key={b.l} href={b.u} isExternal tabIndex={open ? 0 : -1} flex={1} display="flex" alignItems="center" justifyContent="center" gap="8px" p={vh(9, 1.6, 12)} borderRadius="12px" bg="#fff" color="#0B2C94"
                 fontSize="11px" fontWeight={700} letterSpacing=".14em" textTransform="uppercase" transition={`transform .14s ${EASE}`} _active={{ transform: 'scale(0.97)' }} _hover={{ textDecoration: 'none' }}
               >
                 {b.icon} {b.l}

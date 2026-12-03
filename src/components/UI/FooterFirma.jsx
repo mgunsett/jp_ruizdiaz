@@ -11,12 +11,6 @@ import logoDark from '@assets/logo_sport_dark.webp'
 const sportfolioWeb = PALETTE === 'light' ? logoDark : logoLight
 
 gsap.registerPlugin(ScrollTrigger)
-
-// Footer "Firma" (kit claro C3, elegido para JP): escudo, posición y club actual, links,
-// "Volver arriba" y la firma gigante a todo el ancho, con la primera "O" del apellido
-// cambiada por el dorsal (RUIZ G19MEZ). Los colores salen del tema (brand.*).
-// Abajo, derechos y crédito del desarrollador.
-
 const EASE = 'cubic-bezier(0.23,1,0.32,1)'
 const BAR_BG = 'brand.brownDark'
 
@@ -76,9 +70,9 @@ export default function FooterFirma() {
       <Flex justify="space-between" align="flex-start" wrap="wrap" gap={6}>
         <Flex align="center" gap={{ base: 4, md: '18px' }}>
           <Image src={playerData.logoCurrentClub} alt={`Escudo de ${playerData.currentClub}`} boxSize={{ base: '52px', md: 'clamp(52px, 4.6vw, 68px)' }} objectFit="contain" />
-          <Text fontFamily="inherit" fontWeight="bold" fontSize={{ base: '22px', md: 'clamp(22px, 2.4vw, 34px)' }} lineHeight={1.05} textTransform="uppercase" color="brand.bone">
+          <Text fontFamily="inherit" fontWeight="bold" fontSize={{ base: '22px', md: 'clamp(22px, 2.4vw, 24px)' }} lineHeight={1.05} textTransform="uppercase" color="brand.bone">
             {playerData.position}
-            <Box as="span" display="block" color="brand.amber">{playerData.currentClub}</Box>
+            <Box as="span" display="block" color="brand.amber">{playerData.nationality}</Box>
           </Text>
         </Flex>
 

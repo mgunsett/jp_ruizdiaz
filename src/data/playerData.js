@@ -53,7 +53,7 @@ export const playerData = {
   number: 19,
   position: 'Extremo Derecho',
   positionShort: 'ED',
-  nationality: 'Argentina',
+  nationality: 'Argentino',
   nationalityFlag: argentina,
   age: 32,
   height: '1.69m',
@@ -148,7 +148,7 @@ export const playerData = {
     {
       id: 'v1',
       instagramId: 'Da37bI7R0h8',
-      title: 'Gol vs Machala 2026',
+      title: 'Gol vs Machala',
       fullTitle: 'Juan Pablo Ruiz Gomez | Jugadas destacadas 2026',
       season: 'Gol vs Machala 2026',
       league: 'LIGA 1 2026',
@@ -159,7 +159,7 @@ export const playerData = {
     {
       id: 'v2',
       instagramId: 'DBcCYtnvRyF',
-      title: 'Jugada Regate 2026',
+      title: 'Highlight',
       fullTitle: 'Juan Pablo Ruiz Gomez | Jugadas destacadas 2026',
       season: 'Jugada Regate 2026',
       league: 'LIGA 1 2026',
@@ -170,7 +170,7 @@ export const playerData = {
     {
       id: 'v3',
       instagramId: 'DAP0Z4Cu8et',
-      title: 'Gol temporada 24/25',
+      title: 'Gol',
       fullTitle: 'Juan Pablo Ruiz Gomez | Asistencias y juego',
       season: 'Gol temporada 24/25',
       league: 'LIGA 1 2024',
@@ -230,8 +230,8 @@ export const playerData = {
       hoverColor: 'rgba(139,69,19,0.18)',
     },
     {
-      title:      'Contacto Marketing',
-      label:      'LED Sports Marketing',
+      title:      'Marketing',
+      label:      'LED Sports',
       image: ledsports,
       handle:     '@_ledsports',
       url:        'https://www.instagram.com/_ledsports/',

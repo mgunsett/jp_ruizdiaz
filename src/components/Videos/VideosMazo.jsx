@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box, AspectRatio, Flex, Grid, Heading, IconButton, Image, Link, Text } from '@chakra-ui/react'
+import { Box, Flex, Grid, Heading, IconButton, Image, Link, Portal, Text } from '@chakra-ui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FiX } from 'react-icons/fi'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
-import { FONT, EASE, c, fine } from '../../utils/ui'
+import { FONT, EASE, c, fine, vh } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 const MotionBox = motion(Box)
-
-// Videos "Mazo de reels" (comparador C5): los reels apilados como cartas 9:16.
-// Se arrastra la de arriba (o se usan las flechas / el teclado) para pasar a la
-// siguiente; el texto de al lado sigue a la carta activa. Play abre el reel
-// embebido de Instagram en un modal. Colores del tema (brand.*).
-
 
 // Año corto del video: "2026" → '26, "24/25" → '25
 function shortYear(v) {
@@ -54,11 +48,18 @@ export default function VideosMazo() {
     return () => clearTimeout(t)
   }, [flying])
 
+  // Con el modal abierto: Escape cierra y la página de fondo no se desplaza
   useEffect(() => {
     if (!openVideo) return
     const onKey = (e) => e.key === 'Escape' && setOpenVideo(null)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.__lenis?.stop()
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.__lenis?.start()
+      document.documentElement.style.overflow = ''
+    }
   }, [openVideo])
 
   useEffect(() => {
@@ -74,7 +75,9 @@ export default function VideosMazo() {
 
   // Arrastre con mouse o dedo
   const onDown = (e) => {
-    if (e.target.closest('[data-play]')) return
+    // Al tocar Play no hay arrastre: se limpia `moved` de un arrastre anterior,
+    // si no, el click de Play quedaba ignorado después de deslizar una carta
+    if (e.target.closest('[data-play]')) { moved.current = false; return }
     drag0.current = e.clientX
     moved.current = false
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -117,26 +120,26 @@ export default function VideosMazo() {
   return (
     <Box
       as="section" id="videos" ref={rootRef} position="relative" bg="brand.dark" overflow="clip" fontFamily={FONT}
-      px={{ base: 5, md: 12, lg: 20 }} py={{ base: 16, md: 24 }}
+      px={{ base: 5, md: 12, lg: 20 }} py={{ base: vh(48, 8, 64), md: vh(48, 9, 96) }}
     >
-      <Box maxW="1300px" mx="auto" mb={{ base: '28px', md: '44px' }}>
+      <Box maxW="1300px" mx="auto" mb={vh(24, 5, 44)}>
         <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Highlights · {playerData.socialMedia[0]?.handle}</Text>
         <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Videos</Heading>
       </Box>
 
       <Grid
         maxW="1300px" mx="auto" alignItems="center" justifyItems={{ base: 'center', lg: 'stretch' }} textAlign={{ base: 'center', lg: 'left' }}
-        templateColumns={{ base: '1fr', lg: '1fr auto 1fr' }} gap={{ base: '26px', lg: '56px' }}
+        templateColumns={{ base: '1fr', lg: '1fr auto 1fr' }} gap={{ base: vh(18, 3.5, 26), lg: '56px' }}
       >
         {/* Texto que sigue a la carta activa */}
         <Box data-anim aria-live="polite" order={{ base: -1, lg: 0 }}>
-          <Text as="span" display="block" mb="10px" fontSize={{ base: '84px', lg: 'clamp(90px,10vw,170px)' }} fontWeight={700} lineHeight={0.8} color="transparent" sx={{ WebkitTextStroke: `2px ${c('dorado')}` }}>
+          <Text as="span" display="block" mb="10px" fontSize={{ base: vh(56, 10, 84), lg: 'clamp(72px, min(10vw, calc(20 * var(--sv, 1vh))), 170px)' }} fontWeight={700} lineHeight={0.8} color="transparent" sx={{ WebkitTextStroke: `2px ${c('dorado')}` }}>
             {shortYear(v)}
           </Text>
-          <Heading as="h3" fontFamily="inherit" fontSize={{ base: '38px', lg: 'clamp(40px,4.6vw,76px)' }} fontWeight={700} lineHeight={0.9} textTransform="uppercase" color={c('amber')}>
+          <Heading as="h3" fontFamily="inherit" fontSize={{ base: vh(28, 5, 38), lg: 'clamp(34px, min(4.6vw, calc(9 * var(--sv, 1vh))), 76px)' }} fontWeight={700} lineHeight={0.9} textTransform="uppercase" color={c('amber')}>
             {v.title}
           </Heading>
-          <Flex align="center" justify={{ base: 'center', lg: 'flex-start' }} gap="12px" mt="20px" fontSize="13px" letterSpacing=".1em" textTransform="uppercase" color={c('gray')}>
+          <Flex align="center" justify={{ base: 'center', lg: 'flex-start' }} gap="12px" mt={vh(12, 2.4, 20)} fontSize="13px" letterSpacing=".1em" textTransform="uppercase" color={c('gray')}>
             <Image src={playerData.logoCurrentClub} alt="" boxSize="34px" objectFit="contain" />
             <span>{playerData.currentClub} · {v.league}</span>
           </Flex>
@@ -144,7 +147,8 @@ export default function VideosMazo() {
 
         {/* Mazo de cartas */}
         <Box
-          data-anim position="relative" w="min(360px, 78vw)" sx={{ aspectRatio: '9/16', touchAction: 'pan-y', userSelect: 'none' }}
+          // Ancho limitado también por el alto: la carta 9:16 nunca pasa del ~62% del viewport
+          data-anim position="relative" w="min(360px, 78vw, calc(var(--sv, 1vh) * 62 * 9 / 16))" sx={{ aspectRatio: '9/16', touchAction: 'pan-y', userSelect: 'none' }}
           role="group" aria-roledescription="carrusel" aria-label="Videos" tabIndex={0}
           _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
           onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
@@ -195,7 +199,7 @@ export default function VideosMazo() {
         {/* Controles */}
         <Flex data-anim direction={{ base: 'row', lg: 'column' }} flexWrap="wrap" align={{ base: 'center', lg: 'flex-start' }} justify={{ base: 'center', lg: 'flex-start' }} gap={{ base: '16px', lg: '22px' }}>
           <Box display={{ base: 'none', lg: 'block' }} fontSize="12px" letterSpacing=".24em" textTransform="uppercase" color={c('gray')}>
-            <Text as="b" display="block" fontSize="54px" letterSpacing={0} color={c('amber')} lineHeight={1}>{String(at + 1).padStart(2, '0')}</Text>
+            <Text as="b" display="block" fontSize={vh(40, 7.5, 54)} letterSpacing={0} color={c('amber')} lineHeight={1}>{String(at + 1).padStart(2, '0')}</Text>
             de {n} reels
           </Box>
           <Flex gap="6px" aria-hidden="true">
@@ -217,9 +221,7 @@ export default function VideosMazo() {
               sx={fine({ '&:hover': { bg: c('amber'), borderColor: c('amber'), color: c('brownDark') } })}
             />
           </Flex>
-          <Text as="span" w={{ base: '100%', lg: 'auto' }} textAlign={{ base: 'center', lg: 'left' }} fontSize="11px" letterSpacing=".16em" textTransform="uppercase" color={c('gray')}>
-            Deslizá la carta o usá las flechas
-          </Text>
+          
           <Link
             href={`https://www.instagram.com/reel/${v.instagramId}/`} isExternal fontSize="12px" fontWeight={700} letterSpacing=".16em" textTransform="uppercase" color={c('amber')}
             borderBottom="2px solid" borderColor={c('dorado')} pb="4px" _hover={{ textDecoration: 'none' }}
@@ -230,39 +232,51 @@ export default function VideosMazo() {
         </Flex>
       </Grid>
 
-      {/* Modal con el reel embebido de Instagram */}
+      {/* Modal con el reel embebido de Instagram. Va en un Portal (al final del
+          body) para quedar por encima del navbar fijo y de cualquier contexto de apilado */}
+      <Portal>
       <AnimatePresence>
         {openVideo && (
           <MotionBox
             position="fixed" inset={0} zIndex={2000} bg="rgba(3,6,10,0.95)" backdropFilter="blur(12px)"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            display="flex" alignItems="center" justifyContent="center" p={{ base: 4, md: 12 }}
+            display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap="14px" p={{ base: 4, md: 12 }} fontFamily={FONT}
             onClick={() => setOpenVideo(null)}
             role="dialog" aria-modal="true" aria-label={openVideo.fullTitle}
           >
             <Box
-              as="button" position="absolute" top={{ base: 16, md: 14 }} right={{ base: 4, md: 14 }} zIndex={2100}
+              as="button" position="absolute" top={{ base: 4, md: 8 }} right={{ base: 4, md: 8 }} zIndex={2100}
               aria-label="Cerrar video" borderRadius="full" p={1} bg="brand.bgRef" color="white"
               onClick={() => setOpenVideo(null)}
             >
               <Box as={FiX} fontSize="32px" />
             </Box>
+            {/* El reel entra entero en el viewport: el ancho se limita por el alto disponible */}
             <MotionBox
-              w="100%" maxW={{ base: '100%', md: '420px' }}
+              position="relative" w="min(420px, 100%, calc((100 * var(--sv, 1vh) - 120px) * 9 / 16))" sx={{ aspectRatio: '9 / 16' }}
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()} borderRadius="16px" overflow="hidden" bg="#000"
+              onClick={(e) => e.stopPropagation()} borderRadius="16px" overflow="hidden" bg="#fff"
             >
-              <AspectRatio ratio={9 / 16}>
-                <Box
-                  as="iframe" src={`https://www.instagram.com/reel/${openVideo.instagramId}/embed`} title={openVideo.fullTitle}
-                  border="none" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin" allowFullScreen w="100%" h="100%"
-                />
-              </AspectRatio>
+              <Flex position="absolute" inset={0} align="center" justify="center" color="#555" fontSize="12px" letterSpacing=".16em" textTransform="uppercase">
+                Cargando video…
+              </Flex>
+              <Box
+                as="iframe" key={openVideo.instagramId} src={`https://www.instagram.com/reel/${openVideo.instagramId}/embed/`} title={openVideo.fullTitle}
+                position="absolute" inset={0} w="100%" h="100%" border="none" scrolling="no" bg="transparent"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin" allowFullScreen
+              />
             </MotionBox>
+            <Link
+              href={`https://www.instagram.com/reel/${openVideo.instagramId}/`} isExternal onClick={(e) => e.stopPropagation()}
+              fontSize="11px" fontWeight={700} letterSpacing=".16em" textTransform="uppercase" color={c('amber')} _hover={{ textDecoration: 'none', color: '#fff' }}
+            >
+              Ver en Instagram ↗
+            </Link>
           </MotionBox>
         )}
       </AnimatePresence>
+      </Portal>
     </Box>
   )
 }

@@ -7,10 +7,6 @@ import useSeasonStats from '../../hooks/useSeasonStats'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Estadísticas "Marcador" (kit claro C1, adaptado a JP): los partidos de la
-// temporada en un bloque gigante del acento, el resto en un tablero, la ficha
-// en una fila y, al pie, un radar chico con los 6 atributos junto a las barras
-// segmentadas. Los colores salen del tema (brand.*), así sigue a PALETTE.
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
 const fixed = (label) => playerData.seasonStats.find((s) => s.label === label)?.value
@@ -19,9 +15,9 @@ const fixed = (label) => playerData.seasonStats.find((s) => s.label === label)?.
 function seasonBoard(season) {
   const s = season || {}
   return {
-    main: { label: 'Partidos', value: s.partidos ?? fixed('Partidos') },
+    main: { label: 'Goles', value: s.goles ?? fixed('Goles') },
     tiles: [
-      { label: 'Goles', value: s.goles ?? fixed('Goles') },
+      { label: 'Partidos', value: s.partidos ?? fixed('Partidos') },
       { label: 'Pases', value: fixed('Pases') },
       { label: 'Tiros al arco', value: s.tirosArco ?? fixed('Tiros al arco') },
       { label: 'Minutos', value: isNum(s.minutos) ? `${s.minutos.toLocaleString('es-AR')}'` : fixed('Min / Part.') },
@@ -164,9 +160,7 @@ export function StatsMarcador() {
           <Text fontWeight="bold" lineHeight={0.78} letterSpacing="-0.02em" fontSize={{ base: '44vw', md: 'clamp(150px, 24vw, 340px)' }} sx={{ fontVariantNumeric: 'tabular-nums' }}>
             {main.value}
           </Text>
-          <Text fontSize="15px" fontWeight={500} maxW="30ch">
-            La cifra que lo define: partidos en la temporada con la camiseta de {playerData.currentClub}, siempre a disposición del equipo.
-          </Text>
+          
         </Flex>
 
         <Grid templateColumns="repeat(2, 1fr)" gap="2px">

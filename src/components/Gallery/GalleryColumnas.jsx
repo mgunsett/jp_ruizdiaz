@@ -6,15 +6,10 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
 import { Lightbox } from './GallerySection'
-import { FONT, EASE, c, fine } from '../../utils/ui'
+import { FONT, EASE, c, fine, vh } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Galería "Columnas en movimiento" (comparador C6): un muro de 4 columnas de
-// fotos que suben y bajan solas, cada una a su ritmo. A la izquierda, título,
-// contador y filtros. Se frena con el mouse (o al tocar en el celular) y cada
-// foto abre el visor. Con movimiento reducido queda quieto y se recorre con
-// scroll. En el celular son 2 columnas. Colores del tema (brand.*).
 
 const up = keyframes`from { transform: translateY(0) } to { transform: translateY(-50%) }`
 const down = keyframes`from { transform: translateY(-50%) } to { transform: translateY(0) }`
@@ -64,22 +59,15 @@ export default function GalleryColumnas() {
   return (
     <Box
       as="section" id="galeria" ref={rootRef} bg="brand.dark" overflow="clip" fontFamily={FONT}
-      px={{ base: 5, md: 12, lg: 20 }} py={{ base: 16, md: 24 }}
+      px={{ base: 5, md: 12, lg: 20 }} py={{ base: vh(48, 8, 64), md: vh(40, 8, 96) }}
     >
       <Grid maxW="1300px" mx="auto" alignItems="center" templateColumns={{ base: '1fr', lg: 'minmax(0,320px) minmax(0,1fr)' }} gap={{ base: '28px', lg: '56px' }}>
         <Box>
           <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Fotos · {playerData.currentClub}</Text>
-          <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')} mb="22px">Galería</Heading>
-          <Text data-anim color={c('gray')} fontSize="15px" lineHeight={1.6} maxW={{ base: 'none', lg: '34ch' }}>
-            Partidos, festejos y el equipo, en un muro que no se queda quieto. Pasá el mouse para frenarlo y tocá una foto para verla grande.
-          </Text>
-          <Flex data-anim align="baseline" gap="10px" mt={{ base: '16px', lg: '26px' }}>
-            <Text as="b" fontSize={{ base: '52px', lg: '72px' }} fontWeight={700} lineHeight={0.85} color={c('amber')} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-              {String(list.length).padStart(2, '0')}
-            </Text>
-            <Text as="small" fontSize="11px" letterSpacing=".2em" textTransform="uppercase" color={c('gray')}>{list.length === 1 ? 'foto' : 'fotos'}</Text>
-          </Flex>
-          <Flex data-anim role="group" aria-label="Filtrar fotos" wrap="wrap" gap="8px" mt="26px">
+          <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')} mb={vh(14, 3, 22)}>Galería</Heading>
+          
+          
+          <Flex data-anim role="group" aria-label="Filtrar fotos" wrap="wrap" gap="8px" mt={vh(16, 3.5, 26)}>
             {cats.map((k) => (
               <Button
                 key={k} type="button" variant="unstyled" h="auto" minW={0} px="14px" py="10px" borderRadius="full" border="1px solid"
@@ -103,7 +91,8 @@ export default function GalleryColumnas() {
         {/* Muro de columnas */}
         <Grid
           data-anim role="group" aria-label="Fotos" position="relative" overflow="hidden"
-          h={{ base: '540px', mob: '680px' }} templateColumns={{ base: 'repeat(2, minmax(0,1fr))', mob: 'repeat(4, minmax(0,1fr))' }} gap={{ base: '10px', mob: '14px' }}
+          // El muro ocupa el alto disponible del viewport (descontando el padding de la sección)
+          h={{ base: vh(380, 70, 540), mob: vh(420, 84, 680) }} templateColumns={{ base: 'repeat(2, minmax(0,1fr))', mob: 'repeat(4, minmax(0,1fr))' }} gap={{ base: '10px', mob: '14px' }}
           onTouchStart={() => setTouchHold(true)} onTouchEnd={() => setTouchHold(false)}
           sx={{
             WebkitMaskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)', maskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)',
