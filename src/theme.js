@@ -53,7 +53,7 @@ const brandLight = {
 // Elegir paleta :
 //  'dark' 
 //  'light'
-const PALETTE = 'dark'
+export const PALETTE = 'dark'
 
 const brand = PALETTE === 'light' ? brandLight : brandDark
 
