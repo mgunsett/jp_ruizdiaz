@@ -182,21 +182,21 @@ export const playerData = {
 
 
 
+  // Galería: category = Partidos | Festejos | Equipo. Las primeras 4 son las que más se ven.
   gallery: [
-    { id: 1, src: image1, alt: 'Juan Pablo Ruiz', caption: 'Emelec', category: 'Partido', aspect: 'wide' },
-    { id: 2, src: image2, alt: 'Juan Pablo Ruiz', caption: 'Emelec',    category: 'Festejo', aspect: 'tall' },
-    { id: 3, src: image3, alt: 'Juan Pablo Ruiz', caption: 'Emelec', category: 'Entrenamiento', aspect: 'square' },
-    { id: 4, src: image4, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-    { id: 5, src: image5, alt: 'Juan Pablo Ruiz', caption: 'Emelec',   category: 'Equipo',  aspect: 'wide' },
-    { id: 6, src: image6, alt: 'Juan Pablo Ruiz', caption: 'Emelec',       category: 'Retrato', aspect: 'tall' },
-    { id: 7, src: image7, alt: 'Juan Pablo Ruiz', caption: 'Emelec', category: 'Partido', aspect: 'wide' },
-    { id: 8, src: image8, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-    { id: 9, src: image9, alt: 'Juan Pablo Ruiz', caption: 'Emelec', category: 'Partido', aspect: 'wide' },
-    { id: 10, src: image10, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-    { id: 12, src: image13, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-    { id: 13, src: image14, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-    { id: 14, src: image1, alt: 'Juan Pablo Ruiz', caption: 'Emelec',     category: 'Partido', aspect: 'wide' },
-
+    { id: 1, src: image10, alt: `${name} ${fullName} ${fullName2}: festeja de rodillas frente a la hinchada de Emelec`, caption: 'Emelec', category: 'Festejos', aspect: 'tall' },
+    { id: 2, src: image1, alt: `${name} ${fullName} ${fullName2}: bajo las luces del estadio con la camiseta de Emelec`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 3, src: image6, alt: `${name} ${fullName} ${fullName2}: de espaldas con el 19, encara a un rival`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 4, src: image4, alt: `${name} ${fullName} ${fullName2}: sonríe en cancha con la camiseta alternativa de Emelec`, caption: 'Emelec', category: 'Festejos', aspect: 'tall' },
+    { id: 5, src: image12, alt: `${name} ${fullName} ${fullName2}: conduce la pelota frente a la tribuna de Emelec`, caption: 'Emelec', category: 'Partidos', aspect: 'square' },
+    { id: 6, src: image2, alt: `${name} ${fullName} ${fullName2}: disputa la pelota con un rival`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 7, src: image3, alt: `${name} ${fullName} ${fullName2}: arranca con la pelota frente a la tribuna`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 8, src: image5, alt: `${name} ${fullName} ${fullName2}: se lleva la pelota entre dos rivales`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 9, src: image8, alt: `${name} ${fullName} ${fullName2}: de espaldas con el 19 en el estadio de Emelec`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 10, src: image9, alt: `${name} ${fullName} ${fullName2}: avanza por la banda con el 19`, caption: 'Emelec', category: 'Partidos', aspect: 'tall' },
+    { id: 11, src: image13, alt: `${name} ${fullName} ${fullName2}: controla la pelota con la camiseta alternativa`, caption: 'Emelec', category: 'Partidos', aspect: 'square' },
+    { id: 12, src: image7, alt: `${name} ${fullName} ${fullName2}: foto del equipo titular de Emelec en la Copa Ecuador`, caption: 'Emelec', category: 'Equipo', aspect: 'tall' },
+    { id: 13, src: image14, alt: `${name} ${fullName} ${fullName2}: previa de una jugada junto a un compañero`, caption: 'Emelec', category: 'Equipo', aspect: 'tall' },
   ],
 
   socialMedia: [

@@ -12,7 +12,7 @@ const MotionImage = motion(Image)
 
 const SPRING = { type: 'spring', stiffness: 240, damping: 28, mass: 0.9 }
 
-function Lightbox({ photo, onClose, onPrev, onNext }) {
+export function Lightbox({ photo, onClose, onPrev, onNext }) {
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape')     onClose()

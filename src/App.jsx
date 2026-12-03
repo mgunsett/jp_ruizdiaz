@@ -4,7 +4,7 @@ import Navbar from './components/UI/Navbar'
 import HeroPortada from './components/Hero/HeroPortada'
 import StatsSection from './components/Stats/StatsSection'
 import VideosMazo from './components/Videos/VideosMazo'
-import GallerySection from './components/Gallery/GallerySection'
+import GalleryColumnas from './components/Gallery/GalleryColumnas'
 import ContactSection from './components/Contact/ContactSection'
 import Footer from './components/UI/Footer'
 import AdminPage from './pages/AdminPage'
@@ -17,7 +17,7 @@ function Landing() {
       <Box position="relative" zIndex={21}>
         <StatsSection />
         <VideosMazo />
-        <GallerySection />
+        <GalleryColumnas />
         <ContactSection />
         <Footer />
       </Box>
