@@ -100,7 +100,7 @@ export const playerData = {
       years:   '2023',
       logo:    escudoDelfin,
       titles:  [],
-      info:    'Prestamo',
+      info:    'Préstamo',
     },
     {
       name:    'Ferro Carril Oeste',
@@ -116,7 +116,7 @@ export const playerData = {
       years:   '2021',
       logo:    escudoBelgrano,
       titles:  [],
-      info:    'Prestamo',
+      info:    'Préstamo',
     },
     {
       name:    'Estudiantes (BA)',

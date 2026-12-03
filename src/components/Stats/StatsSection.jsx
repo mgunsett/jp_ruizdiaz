@@ -13,6 +13,7 @@ import { RingsStats } from './RingsStats.jsx'
 import { StatsMarcador } from './StatsMarcador.jsx'
 import { ClubsVertical } from './ClubsVertical.jsx'
 import { ClubsCards } from './ClubsCards.jsx'
+import { ClubsFichas } from './ClubsFichas.jsx'
 import useSeasonStats from '../../hooks/useSeasonStats'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -29,7 +30,8 @@ const STATS_DESIGN = 'marcador'
 //  'carrusel' → línea de tiempo horizontal con arrastre (original)
 //  'vertical' → línea de tiempo vertical alternada (nuevo)
 //  'tarjetas' → vitrina horizontal de fichas con barra de progreso (nuevo)
-const CLUBS_DESIGN = 'tarjetas'
+//  'fichas'   → fichas en riel con banda de años y escudo en aro (referencia Ivan Colman)
+const CLUBS_DESIGN = 'fichas'
 
 function BioCard() {
   const BIO = [
@@ -574,6 +576,7 @@ export default function StatsSection() {
         {CLUBS_DESIGN === 'carrusel' && <ClubTimeline />}
         {CLUBS_DESIGN === 'vertical' && <ClubsVertical />}
         {CLUBS_DESIGN === 'tarjetas' && <ClubsCards />}
+        {CLUBS_DESIGN === 'fichas' && <ClubsFichas />}
       </Box>
     </Box>
   )

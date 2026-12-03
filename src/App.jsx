@@ -3,7 +3,7 @@ import { Box } from '@chakra-ui/react'
 import Navbar from './components/UI/Navbar'
 import HeroPortada from './components/Hero/HeroPortada'
 import StatsSection from './components/Stats/StatsSection'
-import VideosSection from './components/Videos/VideosSection'
+import VideosMazo from './components/Videos/VideosMazo'
 import GallerySection from './components/Gallery/GallerySection'
 import ContactSection from './components/Contact/ContactSection'
 import Footer from './components/UI/Footer'
@@ -16,7 +16,7 @@ function Landing() {
       <HeroPortada />
       <Box position="relative" zIndex={21}>
         <StatsSection />
-        <VideosSection />
+        <VideosMazo />
         <GallerySection />
         <ContactSection />
         <Footer />
