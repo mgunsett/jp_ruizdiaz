@@ -6,59 +6,132 @@
 
 
     <!-- SEO básico -->
-    <link rel="icon" href="/favicon.svg" />
-    <title>JP Ruiz Gomez | Jugador Profesional</title>
-    <meta name="description" content="Sitio oficial de JP Ruiz Gomez, Defensor argentino de Universitario de Perú. Estadísticas, highlights, galería y contacto profesional." />
-    <meta name="keywords" content="JP Ruiz Gomez, extremo derecho, Emelec de Ecuador, LIGA1 PERU, goles jp ruiz gomez, jp ruiz gomez, fútbol argentino,  goleador, Liga 1, highlights" />
-    <meta name="author" content="JP Ruiz Gomez" />
+    <title>Juan Pablo Ruiz Gomez | Extremo derecho de Emelec · Sitio oficial</title>
+    <meta name="description" content="Sitio oficial de Juan Pablo Ruiz Gomez, extremo derecho argentino de Emelec (LigaPro, Ecuador). Estadísticas, clubes, videos, galería y contacto." />
+    <meta name="keywords" content="Juan Pablo Ruiz Gomez, JP Ruiz Gomez, extremo derecho, Emelec, LigaPro Ecuador, futbolista argentino, estadísticas, highlights, goles" />
+    <meta name="author" content="Juan Pablo Ruiz Gomez" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#050C1A" />
     <link rel="canonical" href="https://jp-ruizgomez.netlify.app/" />
+
+    <!-- Íconos y manifest -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content="JP Ruiz Gomez — Jugador Profesional" />
-    <meta property="og:description" content="Estadísticas, highlights y galería del defensor argentino de Universitario de Perú." />
+    <meta property="og:title" content="Juan Pablo Ruiz Gomez | Extremo derecho de Emelec · Sitio oficial" />
+    <meta property="og:description" content="Estadísticas, trayectoria, videos y contacto de Juan Pablo Ruiz Gomez, extremo derecho argentino que hoy juega en Emelec." />
     <meta property="og:url" content="https://jp-ruizgomez.netlify.app/" />
-    <meta property="og:image" content="https://jp-ruizgomez.netlify.app/og-image.webp" />
+    <meta property="og:image" content="https://jp-ruizgomez.netlify.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Juan Pablo Ruiz Gomez, extremo derecho de Emelec, conduce la pelota con la camiseta 19" />
     <meta property="og:locale" content="es_AR" />
-    <meta property="og:site_name" content="JP Ruiz Gomez — Sitio Oficial" />
+    <meta property="og:site_name" content="Juan Pablo Ruiz Gomez — Sitio oficial" />
+    <meta property="profile:first_name" content="Juan Pablo" />
+    <meta property="profile:last_name" content="Ruiz Gomez" />
+    <meta property="profile:gender" content="male" />
 
-    <!-- Twitter Card -->
+    <!-- X / Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="JP Ruiz Gomez — Jugador Profesional" />
-    <meta name="twitter:description" content="Sitio oficial del extremo derecho argentino de Emelec de Ecuador. Estadísticas, highlights y contacto." />
-    <meta name="twitter:image" content="https://jp-ruizgomez.netlify.app/og-image.webp" />
+    <meta name="twitter:title" content="Juan Pablo Ruiz Gomez | Extremo derecho de Emelec · Sitio oficial" />
+    <meta name="twitter:description" content="Estadísticas, trayectoria, videos y contacto de Juan Pablo Ruiz Gomez, extremo derecho argentino que hoy juega en Emelec." />
+    <meta name="twitter:image" content="https://jp-ruizgomez.netlify.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Juan Pablo Ruiz Gomez, extremo derecho de Emelec, conduce la pelota con la camiseta 19" />
 
-    <!-- Schema.org JSON-LD -->
+    <!-- Datos estructurados: WebSite + ProfilePage + Person -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "JP Ruiz Gomez",
-      "alternateName": "JP Ruiz Gomez",
-      "jobTitle": "Futbolista Profesional",
-      "description": "Extremo derecho argentino que actualmente juega en Emelec de Ecuador, Liga Dimayor." ,
-      "nationality": {
-        "@type": "Country",
-        "name": "Argentina"
+      "@type": "WebSite",
+      "@id": "https://jp-ruizgomez.netlify.app/#website",
+      "url": "https://jp-ruizgomez.netlify.app/",
+      "name": "Juan Pablo Ruiz Gomez — Sitio oficial",
+      "inLanguage": "es-AR",
+      "publisher": {
+        "@id": "https://jp-ruizgomez.netlify.app/#person"
+      }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://jp-ruizgomez.netlify.app/#profile",
+      "url": "https://jp-ruizgomez.netlify.app/",
+      "name": "Juan Pablo Ruiz Gomez | Extremo derecho de Emelec · Sitio oficial",
+      "description": "Sitio oficial de Juan Pablo Ruiz Gomez, extremo derecho argentino de Emelec (LigaPro, Ecuador). Estadísticas, clubes, videos, galería y contacto.",
+      "inLanguage": "es-AR",
+      "isPartOf": {
+        "@id": "https://jp-ruizgomez.netlify.app/#website"
       },
-      "birthDate": "1996-04-25",
+      "mainEntity": {
+        "@id": "https://jp-ruizgomez.netlify.app/#person"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://jp-ruizgomez.netlify.app/og-image.jpg",
+        "width": 1200,
+        "height": 630
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://jp-ruizgomez.netlify.app/#person",
+      "name": "Juan Pablo Ruiz Gomez",
+      "alternateName": [
+        "JP Ruiz Gomez",
+        "JP Ruiz"
+      ],
+      "givenName": "Juan Pablo",
+      "familyName": "Ruiz Gomez",
+      "jobTitle": "Futbolista profesional",
+      "description": "Extremo derecho argentino que juega en Emelec, de la LigaPro de Ecuador.",
+      "url": "https://jp-ruizgomez.netlify.app/",
+      "image": "https://jp-ruizgomez.netlify.app/og-image.jpg",
+      "gender": "male",
+      "birthDate": "1994-01-10",
       "birthPlace": {
         "@type": "Place",
         "name": "Buenos Aires, Argentina"
       },
-      "height": "1.78 m",
-      "weight": "75 kg",
-      "affiliation": {
-        "@type": "SportsTeam",
-        "name": "Emelec de Ecuador",
-        "sport": "Fútbol"
+      "nationality": {
+        "@type": "Country",
+        "name": "Argentina"
       },
-      "url": "https://jp-ruizgomez.netlify.app/",
+      "height": {
+        "@type": "QuantitativeValue",
+        "value": 1.69,
+        "unitCode": "MTR"
+      },
+      "weight": {
+        "@type": "QuantitativeValue",
+        "value": 72,
+        "unitCode": "KGM"
+      },
+      "memberOf": {
+        "@type": "SportsTeam",
+        "name": "Club Sport Emelec",
+        "sport": "Fútbol",
+        "location": {
+          "@type": "Place",
+          "name": "Guayaquil, Ecuador"
+        }
+      },
+      "knowsAbout": [
+        "Fútbol",
+        "LigaPro Ecuador"
+      ],
       "sameAs": [
         "https://www.instagram.com/ruizgomezjp/",
         "https://www.transfermarkt.com.ar/juan-pablo-ruiz/profil/spieler/441856"
       ]
     }
+  ]
+}
     </script>
 
     <!-- Fuentes -->
@@ -72,6 +145,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Juan Pablo Ruiz Gomez, extremo derecho de Emelec</h1>
+      <p>Sitio oficial de Juan Pablo Ruiz Gomez, extremo derecho argentino de Emelec (LigaPro, Ecuador). Nació en Buenos Aires el 10 de enero de 1994 y mide 1,69 m. Pasó por Brown de Adrogué, Estudiantes, Central Córdoba, Belgrano, Ferro y Delfín.</p>
+      <p>Activá JavaScript para ver estadísticas, videos y galería. Contacto: <a href="https://www.instagram.com/ruizgomezjp/">Instagram @ruizgomezjp</a>.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
