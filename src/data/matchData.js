@@ -12,21 +12,21 @@ export function docToMatch(data) {
 
 export const defaultMatches = {
   last: {
-    home:      { name: 'Talleres', shield: null },
-    away:      { name: 'Boca Juniors', shield: null },
+    home:      { name: 'Emelec', shield: null },
+    away:      { name: 'Delfín SC', shield: null },
     homeScore: 2,
     awayScore: 1,
-    date:      '08 Jun 2025',
-    stadium:   'Mario Kempes',
-    competition: 'Liga Profesional',
+    date:      '16 Nov 2026',
+    stadium:   'George Capwell',
+    competition: 'LigaPro',
   },
   next: {
-    home:      { name: 'River Plate', shield: null },
-    away:      { name: 'Talleres', shield: null },
+    home:      { name: 'Barcelona SC', shield: null },
+    away:      { name: 'Emelec', shield: null },
     homeScore: null,
     awayScore: null,
-    date:      '22 Jun 2025',
+    date:      '30 Nov 2026',
     stadium:   'Monumental',
-    competition: 'Liga Profesional',
+    competition: 'LigaPro',
   },
 }

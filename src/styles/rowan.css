@@ -144,3 +144,9 @@
   font-display: swap;
   font-style: italic;
 }
+
+/* Nippo (Fontshare): tipografía del Hero "Portada" y de Estadísticas "Marcador" */
+@font-face { font-family: 'Nippo'; font-weight: 300; font-display: swap; src: url('../../assets/fonts/nippo/Nippo-Light.woff2') format('woff2'); }
+@font-face { font-family: 'Nippo'; font-weight: 400; font-display: swap; src: url('../../assets/fonts/nippo/Nippo-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Nippo'; font-weight: 500; font-display: swap; src: url('../../assets/fonts/nippo/Nippo-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Nippo'; font-weight: 700; font-display: swap; src: url('../../assets/fonts/nippo/Nippo-Bold.woff2') format('woff2'); }

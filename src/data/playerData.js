@@ -48,6 +48,8 @@ export const playerData = {
   fullName2,
   initials: `${name[0]}${fullName[0]}`,
   displayName: `${name} ${fullName}`,
+  shortName: 'Juan Pablo Ruiz Gomez',
+  bio: 'Extremo derecho argentino, nacido en Buenos Aires. Debutó en Brown de Adrogué y pasó por Estudiantes, Central Córdoba, Belgrano, Ferro y Delfín. Hoy juega en Emelec.',
   number: 19,
   position: 'Extremo Derecho',
   positionShort: 'ED',

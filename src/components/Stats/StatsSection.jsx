@@ -10,6 +10,7 @@ import { playerData } from '../../data/playerData'
 import { RadarStats } from './RadarStats.jsx'
 import { DossierStats } from './DossierStats.jsx'
 import { RingsStats } from './RingsStats.jsx'
+import { StatsMarcador } from './StatsMarcador.jsx'
 import { ClubsVertical } from './ClubsVertical.jsx'
 import { ClubsCards } from './ClubsCards.jsx'
 import useSeasonStats from '../../hooks/useSeasonStats'
@@ -21,7 +22,8 @@ gsap.registerPlugin(ScrollTrigger)
 //  'radar'   → radar hexagonal con perfil y temporada a los lados
 //  'dossier' → informe de scouting
 //  'anillos' → anillos de progreso circulares (nuevo)
-const STATS_DESIGN = 'dossier'
+//  'marcador' → partidos en un bloque gigante, tablero, ficha y radar con barras
+const STATS_DESIGN = 'marcador'
 
 // Diseño de la trayectoria de clubes:
 //  'carrusel' → línea de tiempo horizontal con arrastre (original)
@@ -552,10 +554,11 @@ export default function StatsSection() {
           </Box>
         </Flex>
 
-        {/* Contenido: según STATS_DESIGN ('bento' | 'radar' | 'dossier' | 'anillos') */}
+        {/* Contenido: según STATS_DESIGN ('bento' | 'radar' | 'dossier' | 'anillos' | 'marcador') */}
         {STATS_DESIGN === 'radar' && <RadarStats />}
         {STATS_DESIGN === 'dossier' && <DossierStats />}
         {STATS_DESIGN === 'anillos' && <RingsStats />}
+        {STATS_DESIGN === 'marcador' && <Box mb={{ base: 14, lg: 20 }}><StatsMarcador /></Box>}
         {STATS_DESIGN === 'bento' && (
           <Grid
             templateColumns={{ base: '1fr', md: '1fr 1fr', lg: '1fr 1.1fr 1fr' }}
