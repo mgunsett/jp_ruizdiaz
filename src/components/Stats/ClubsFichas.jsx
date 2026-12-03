@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box } from '@chakra-ui/react'
+import { Box, Flex, Heading, IconButton, Image, Text } from '@chakra-ui/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
+import { FONT, EASE, c, fine } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -12,9 +13,64 @@ gsap.registerPlugin(ScrollTrigger)
 // vínculo o títulos. Flechas con scrollTo (nunca scrollIntoView) y barra de avance.
 // Colores del tema (brand.*), así sigue a PALETTE de theme.js.
 
-const c = (t) => `var(--chakra-colors-brand-${t})`
 const pad = (n) => String(n).padStart(2, '0')
 const GAP = 16
+
+const Arrow = ({ d }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={d} /></svg>
+)
+
+function Fixture({ club, k, total }) {
+  const cur = k === 0
+  const years = cur ? club.years.replace(/actualidad/i, 'Actualidad') : club.years
+  const notes = club.titles.length ? club.titles : club.info ? [club.info] : []
+  return (
+    <Flex
+      as="article" role="listitem" data-card direction="column" position="relative" overflow="hidden" minW={0}
+      flex={{ base: '0 0 72vw', md: '0 0 clamp(230px, 19vw, 280px)' }} sx={{ scrollSnapAlign: 'start' }}
+      border="1px solid" borderColor={cur ? c('bone') : c('amberLight')} borderRadius="6px" bg={c('brown')}
+      __css={fine({
+        transition: `border-color .3s ${EASE}, transform .35s ${EASE}`,
+        '&:hover': { borderColor: c('bone'), transform: 'translateY(-4px)' },
+        '&:hover [data-ring]': { transform: 'scale(1.06)' },
+      })}
+    >
+      <Flex
+        as="header" justify="space-between" align="center" px="16px" py="13px" borderBottom="1px solid" borderColor={c('amberLight')}
+        fontSize="11px" fontWeight={700} letterSpacing=".18em" textTransform="uppercase" color={cur ? c('dorado') : c('gray')} bg={cur ? c('bgRef') : 'transparent'}
+      >
+        <Text as="span" minW={0} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">{years}</Text>
+        <Text as="b" opacity={0.8} flex="none" ml="8px">{pad(total - k)}</Text>
+      </Flex>
+
+      <Flex position="relative" flex={1} minH="210px" direction="column" align="center" textAlign="center" pt="22px" px="16px" pb="26px">
+        <Image
+          src={club.logo} alt="" aria-hidden="true" loading="lazy" position="absolute" left="50%" bottom="-40px" boxSize="220px" ml="-110px"
+          objectFit="contain" opacity={cur ? 0.12 : 0.07} pointerEvents="none" sx={{ filter: 'grayscale(1)' }}
+        />
+        <Flex
+          data-ring position="relative" boxSize="84px" borderRadius="full" border="1.5px solid" borderColor={c('bone')} align="center" justify="center" bg={c('brown')}
+          boxShadow={cur ? `0 0 0 6px ${c('bgRef')}, 0 0 30px 4px ${c('dorado')}55` : 'none'}
+          transition={`transform .35s ${EASE}`}
+        >
+          <Image src={club.logo} alt={`Escudo de ${club.name}`} loading="lazy" boxSize="52px" objectFit="contain" />
+        </Flex>
+        <Heading as="h4" position="relative" mt="20px" fontFamily="inherit" fontSize="17px" fontWeight={700} letterSpacing=".06em" textTransform="uppercase" color={c('bone')} lineHeight={1.1}>
+          {club.name}
+        </Heading>
+        <Text position="relative" mt="6px" fontSize="11px" fontWeight={700} letterSpacing=".2em" textTransform="uppercase" color={c('dorado')}>{club.country}</Text>
+        {notes.map((n) => (
+          <Flex
+            key={n} as="p" position="relative" mt="16px" gap="8px" align="flex-start" justify="center" maxW="22ch" fontSize="12px" fontWeight={500} lineHeight={1.4} color={c('bone')}
+            _before={{ content: '""', flex: 'none', w: '9px', h: '9px', mt: '3px', borderRadius: 'full', border: '1.5px solid', borderColor: c('dorado'), bg: club.titles.length ? c('dorado') : 'transparent' }}
+          >
+            {n}
+          </Flex>
+        ))}
+      </Flex>
+    </Flex>
+  )
+}
 
 export function ClubsFichas() {
   const clubs = playerData.clubs
@@ -35,7 +91,7 @@ export function ClubsFichas() {
 
   const step = (dir) => {
     const el = railRef.current
-    const card = el?.querySelector('.cf-card')
+    const card = el?.querySelector('[data-card]')
     if (!el || !card) return
     el.scrollTo({ left: el.scrollLeft + dir * (card.getBoundingClientRect().width + GAP), behavior: 'smooth' })
   }
@@ -49,7 +105,7 @@ export function ClubsFichas() {
   useEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.cf-card', {
+      gsap.from('[data-card]', {
         y: 24, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07,
         scrollTrigger: { trigger: railRef.current, start: 'top 85%', once: true },
       })
@@ -62,98 +118,39 @@ export function ClubsFichas() {
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
   }
 
-  return (
-    <Box
-      ref={rootRef}
-      id="clubes"
-      mt={{ base: 14, lg: 20 }}
-      overflow="clip"
-      sx={{
-        fontFamily: "Nippo, 'Barlow', system-ui, sans-serif",
-        '.cf-top': { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '20px', marginBottom: { base: '26px', md: '40px' } },
-        '.cf-k': { fontFamily: 'mono', fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: c('bone') },
-        '.cf-top h3': { fontFamily: 'heading', fontWeight: 700, fontSize: { base: '4xl', lg: '5xl' }, lineHeight: 1, color: c('amber') },
-        '.cf-arr': { display: 'flex', gap: '10px' },
-        '.cf-arr button': {
-          width: { base: '40px', md: '44px' }, height: { base: '40px', md: '44px' }, borderRadius: '8px',
-          border: `1.5px solid ${c('bone')}`, color: c('bone'), display: 'grid', placeItems: 'center',
-          transition: 'opacity .25s cubic-bezier(0.23,1,0.32,1), transform .25s cubic-bezier(0.23,1,0.32,1)',
-        },
-        '.cf-arr button:disabled': { opacity: 0.3, cursor: 'default', borderColor: c('amberLight') },
-        '.cf-rail': { display: 'flex', gap: `${GAP}px`, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none', padding: '4px 2px 6px', margin: '0 -2px' },
-        '.cf-rail::-webkit-scrollbar': { display: 'none' },
-        '.cf-card': {
-          position: 'relative', flex: { base: '0 0 72vw', md: '0 0 clamp(230px,19vw,280px)' }, minWidth: 0, scrollSnapAlign: 'start',
-          border: `1px solid ${c('amberLight')}`, borderRadius: '6px', background: c('brown'), overflow: 'hidden', display: 'flex', flexDirection: 'column',
-        },
-        '.cf-card header': {
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '13px 16px', borderBottom: `1px solid ${c('amberLight')}`,
-          fontSize: '11px', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: c('gray'),
-        },
-        '.cf-card header span': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-        '.cf-card header b': { opacity: 0.8, flex: 'none', marginLeft: '8px' },
-        '.cf-body': { position: 'relative', flex: 1, minHeight: '210px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '22px 16px 26px' },
-        '.cf-wm': { position: 'absolute', left: '50%', bottom: '-40px', width: '220px', height: '220px', marginLeft: '-110px', objectFit: 'contain', filter: 'grayscale(1)', opacity: 0.07, pointerEvents: 'none' },
-        '.cf-ring': { position: 'relative', width: '84px', height: '84px', borderRadius: '50%', border: `1.5px solid ${c('bone')}`, display: 'grid', placeItems: 'center', background: c('brown') },
-        '.cf-ring img': { width: '52px', height: '52px', objectFit: 'contain' },
-        '.cf-card h4': { position: 'relative', marginTop: '20px', fontSize: '17px', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: c('bone'), lineHeight: 1.1 },
-        '.cf-ct': { position: 'relative', marginTop: '6px', fontSize: '11px', fontWeight: 700, letterSpacing: '.2em', textTransform: 'uppercase', color: c('dorado') },
-        '.cf-note': { position: 'relative', marginTop: '16px', display: 'flex', gap: '8px', alignItems: 'flex-start', justifyContent: 'center', fontSize: '12px', fontWeight: 500, lineHeight: 1.4, color: c('bone'), maxWidth: '22ch' },
-        '.cf-note:before': { content: '""', flex: 'none', width: '9px', height: '9px', marginTop: '3px', borderRadius: '50%', border: `1.5px solid ${c('dorado')}` },
-        '.cf-note.ttl:before': { background: c('dorado') },
-        '.cf-card.cur': { borderColor: c('bone') },
-        '.cf-card.cur header': { background: c('bgRef'), color: c('dorado') },
-        '.cf-card.cur .cf-ring': { boxShadow: `0 0 0 6px ${c('bgRef')}, 0 0 30px 4px ${c('dorado')}55` },
-        '.cf-card.cur .cf-wm': { opacity: 0.12 },
-        '@media (hover: hover) and (pointer: fine)': {
-          '.cf-card': { transition: 'border-color .3s cubic-bezier(0.23,1,0.32,1), transform .35s cubic-bezier(0.23,1,0.32,1)' },
-          '.cf-card:hover': { borderColor: c('bone'), transform: 'translateY(-4px)' },
-          '.cf-ring': { transition: 'transform .35s cubic-bezier(0.23,1,0.32,1)' },
-          '.cf-card:hover .cf-ring': { transform: 'scale(1.06)' },
-          '.cf-arr button:not(:disabled):hover': { transform: 'translateY(-2px)' },
-        },
-        '.cf-bar': { marginTop: '22px', height: '2px', background: c('amberLight'), position: 'relative', overflow: 'hidden' },
-        '.cf-bar i': { position: 'absolute', inset: 0, background: c('dorado'), transformOrigin: 'left', transition: 'transform .3s cubic-bezier(0.23,1,0.32,1)' },
-        '.cf-rail:focus-visible, .cf-arr button:focus-visible': { outline: `2px solid ${c('dorado')}`, outlineOffset: '3px' },
-      }}
-    >
-      <div className="cf-top">
-        <div>
-          <div className="cf-k">Trayectoria</div>
-          <h3>Clubes</h3>
-        </div>
-        <div className="cf-arr">
-          <button type="button" aria-label="Clubes anteriores" disabled={edge.start} onClick={() => step(-1)}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 3 5 8l5 5" /></svg>
-          </button>
-          <button type="button" aria-label="Clubes siguientes" disabled={edge.end} onClick={() => step(1)}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 3 5 5-5 5" /></svg>
-          </button>
-        </div>
-      </div>
+  const arrow = {
+    variant: 'unstyled', display: 'grid', placeItems: 'center', minW: 0, borderRadius: '8px', border: '1.5px solid', borderColor: c('bone'), color: c('bone'),
+    boxSize: { base: '40px', md: '44px' }, transition: `opacity .25s ${EASE}, transform .25s ${EASE}`,
+    _disabled: { opacity: 0.3, cursor: 'default', borderColor: c('amberLight') },
+    _focusVisible: { outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' },
+    sx: fine({ '&:not(:disabled):hover': { transform: 'translateY(-2px)' } }),
+  }
 
-      <div className="cf-rail" ref={railRef} role="list" tabIndex={0} aria-label="Clubes de su carrera" onScroll={update} onKeyDown={onKey}>
-        {clubs.map((club, k) => {
-          const cur = k === 0
-          const years = cur ? club.years.replace(/actualidad/i, 'Actualidad') : club.years
-          const notes = club.titles.length ? club.titles : club.info ? [club.info] : []
-          return (
-            <article key={club.name} className={`cf-card${cur ? ' cur' : ''}`} role="listitem">
-              <header><span>{years}</span><b>{pad(clubs.length - k)}</b></header>
-              <div className="cf-body">
-                <img className="cf-wm" src={club.logo} alt="" aria-hidden="true" loading="lazy" />
-                <div className="cf-ring"><img src={club.logo} alt={`Escudo de ${club.name}`} loading="lazy" /></div>
-                <h4>{club.name}</h4>
-                <div className="cf-ct">{club.country}</div>
-                {notes.map((n) => (
-                  <p key={n} className={`cf-note${club.titles.length ? ' ttl' : ''}`}>{n}</p>
-                ))}
-              </div>
-            </article>
-          )
-        })}
-      </div>
-      <div className="cf-bar" aria-hidden="true"><i style={{ transform: `scaleX(${edge.p})` }} /></div>
+  return (
+    <Box ref={rootRef} id="clubes" mt={{ base: 14, lg: 20 }} overflow="clip" fontFamily={FONT}>
+      <Flex align="flex-end" justify="space-between" gap="20px" mb={{ base: '26px', md: '40px' }}>
+        <Box>
+          <Text fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Trayectoria</Text>
+          <Heading as="h3" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Clubes</Heading>
+        </Box>
+        <Flex gap="10px">
+          <IconButton {...arrow} aria-label="Clubes anteriores" isDisabled={edge.start} onClick={() => step(-1)} icon={<Arrow d="M10 3 5 8l5 5" />} />
+          <IconButton {...arrow} aria-label="Clubes siguientes" isDisabled={edge.end} onClick={() => step(1)} icon={<Arrow d="m6 3 5 5-5 5" />} />
+        </Flex>
+      </Flex>
+
+      <Flex
+        ref={railRef} role="list" tabIndex={0} aria-label="Clubes de su carrera" onScroll={update} onKeyDown={onKey}
+        gap={`${GAP}px`} overflowX="auto" pt="4px" px="2px" pb="6px" mx="-2px"
+        sx={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
+        _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+      >
+        {clubs.map((club, k) => <Fixture key={club.name} club={club} k={k} total={clubs.length} />)}
+      </Flex>
+
+      <Box aria-hidden="true" mt="22px" h="2px" bg={c('amberLight')} position="relative" overflow="hidden">
+        <Box position="absolute" inset={0} bg={c('dorado')} transformOrigin="left" transition={`transform .3s ${EASE}`} style={{ transform: `scaleX(${edge.p})` }} />
+      </Box>
     </Box>
   )
 }

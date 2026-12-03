@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box, AspectRatio } from '@chakra-ui/react'
+import { Box, AspectRatio, Flex, Grid, Heading, IconButton, Image, Link, Text } from '@chakra-ui/react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FiX } from 'react-icons/fi'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
+import { FONT, EASE, c, fine } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 const MotionBox = motion(Box)
@@ -14,8 +15,6 @@ const MotionBox = motion(Box)
 // siguiente; el texto de al lado sigue a la carta activa. Play abre el reel
 // embebido de Instagram en un modal. Colores del tema (brand.*).
 
-const c = (t) => `var(--chakra-colors-brand-${t})`
-const ease = 'cubic-bezier(0.23,1,0.32,1)'
 
 // Año corto del video: "2026" → '26, "24/25" → '25
 function shortYear(v) {
@@ -65,7 +64,7 @@ export default function VideosMazo() {
   useEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.vm-anim', {
+      gsap.from('[data-anim]', {
         y: 40, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.1,
         scrollTrigger: { trigger: rootRef.current, start: 'top 75%', once: true },
       })
@@ -75,7 +74,7 @@ export default function VideosMazo() {
 
   // Arrastre con mouse o dedo
   const onDown = (e) => {
-    if (e.target.closest('.vm-pl')) return
+    if (e.target.closest('[data-play]')) return
     drag0.current = e.clientX
     moved.current = false
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -96,7 +95,7 @@ export default function VideosMazo() {
   if (!n) return null
   const v = videos[at]
 
-  const cardStyle = (i) => {
+  const cardStyle = (i) => {  // posición de cada carta en el mazo (va en `style`: cambia con el arrastre)
     const k = (i - at + n) % n
     if (flying && flying.i === i && flying.dir > 0) {
       return { zIndex: n + 1, transform: 'translate(-130%,-6%) rotate(-24deg)', opacity: 0 }
@@ -112,135 +111,124 @@ export default function VideosMazo() {
     }
   }
 
+  const ring = { border: '1.5px solid', borderColor: c('dorado'), color: c('dorado') }
+  const stamp = { position: 'absolute', top: '44%', zIndex: 3, px: '12px', py: '6px', border: '3px solid', borderRadius: '6px', fontWeight: 700, fontSize: '20px', letterSpacing: '.1em', textTransform: 'uppercase', pointerEvents: 'none' }
+
   return (
     <Box
-      as="section"
-      id="videos"
-      ref={rootRef}
-      position="relative"
-      bg="brand.dark"
-      px={{ base: 5, md: 12, lg: 20 }}
-      py={{ base: 16, md: 24 }}
-      overflow="clip"
-      sx={{
-        fontFamily: "Nippo, 'Barlow', system-ui, sans-serif",
-        '.vm-k': { fontFamily: 'mono', fontSize: '10px', letterSpacing: '.28em', textTransform: 'uppercase', color: c('bone') },
-        '.vm-h2': { fontFamily: 'heading', fontWeight: 700, fontSize: { base: '4xl', lg: '5xl' }, lineHeight: 1, color: c('amber'), marginBottom: { base: '28px', md: '44px' } },
-        '.vm-wrap': { display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: '56px', alignItems: 'center', maxWidth: '1300px', margin: '0 auto' },
-        '.vm-side h3': { fontSize: 'clamp(40px,4.6vw,76px)', fontWeight: 700, lineHeight: 0.9, textTransform: 'uppercase', color: c('amber') },
-        '.vm-yr': { fontSize: 'clamp(90px,10vw,170px)', fontWeight: 700, lineHeight: 0.8, color: 'transparent', WebkitTextStroke: `2px ${c('dorado')}`, display: 'block', marginBottom: '10px' },
-        '.vm-m': { display: 'flex', alignItems: 'center', gap: '12px', marginTop: '20px', fontSize: '13px', letterSpacing: '.1em', textTransform: 'uppercase', color: c('gray') },
-        '.vm-m img': { width: '34px', height: '34px', objectFit: 'contain' },
-        '.vm-deck': { position: 'relative', width: 'min(360px,78vw)', aspectRatio: '9/16', touchAction: 'pan-y', userSelect: 'none' },
-        '.vm-card': {
-          position: 'absolute', inset: 0, borderRadius: '22px', overflow: 'hidden', background: c('brownDark'), boxShadow: '0 24px 60px rgba(0,0,0,.35)',
-          transition: `transform .6s ${ease}, opacity .4s, filter .6s`, willChange: 'transform', cursor: 'grab',
-        },
-        '.vm-card:active': { cursor: 'grabbing' },
-        '.vm-card > img': { width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' },
-        '.vm-card:after': { content: '""', position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#0A1A3B66,transparent 26%,transparent 55%,#0A1A3Be6)', pointerEvents: 'none' },
-        '.vm-tp': { position: 'absolute', top: '16px', left: '16px', right: '16px', zIndex: 2, display: 'flex', alignItems: 'center', gap: '10px', color: '#fff', fontSize: '12px', fontWeight: 700, letterSpacing: '.06em' },
-        '.vm-tp img': { width: '30px', height: '30px', borderRadius: '50%', background: '#fff', objectFit: 'contain', padding: '3px' },
-        '.vm-tp span': { marginLeft: 'auto', fontWeight: 500, opacity: 0.8, fontSize: '10px', letterSpacing: '.2em', textTransform: 'uppercase' },
-        '.vm-bt': { position: 'absolute', left: '18px', right: '18px', bottom: '18px', zIndex: 2, color: '#fff' },
-        '.vm-bt b': { display: 'block', fontSize: '22px', lineHeight: 1, textTransform: 'uppercase' },
-        '.vm-bt small': { display: 'block', marginTop: '6px', fontSize: '11px', letterSpacing: '.14em', textTransform: 'uppercase', opacity: 0.75 },
-        '.vm-pl': {
-          position: 'absolute', left: '50%', top: '50%', zIndex: 2, width: '74px', height: '74px', margin: '-37px 0 0 -37px', borderRadius: '50%',
-          display: 'grid', placeItems: 'center', background: '#ffffffe6', color: '#123FC4', boxShadow: '0 0 0 10px #ffffff33', transition: `transform .3s ${ease}`,
-        },
-        '.vm-pl svg': { marginLeft: '4px' },
-        '.vm-stamp': { position: 'absolute', top: '44%', zIndex: 3, padding: '6px 12px', border: '3px solid', borderRadius: '6px', fontWeight: 700, fontSize: '20px', letterSpacing: '.1em', textTransform: 'uppercase', pointerEvents: 'none' },
-        '.vm-stamp.l': { right: '20px', color: c('dorado'), transform: 'rotate(12deg)' },
-        '.vm-stamp.r': { left: '20px', color: '#fff', transform: 'rotate(-12deg)' },
-        '.vm-ctl': { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '22px' },
-        '.vm-cnt': { fontSize: '12px', letterSpacing: '.24em', textTransform: 'uppercase', color: c('gray') },
-        '.vm-cnt b': { fontSize: '54px', letterSpacing: 0, color: c('amber'), display: 'block', lineHeight: 1 },
-        '.vm-ar': { display: 'flex', gap: '10px' },
-        '.vm-ar button': { width: '56px', height: '56px', borderRadius: '50%', border: `1.5px solid ${c('dorado')}`, color: c('dorado'), fontSize: '20px', transition: 'background .25s, color .25s' },
-        '.vm-ar button:last-of-type': { background: c('dorado'), color: '#fff' },
-        '.vm-dots': { display: 'flex', gap: '6px' },
-        '.vm-dots i': { width: '22px', height: '4px', borderRadius: '2px', background: c('amberLight'), transition: `background .3s, width .4s ${ease}` },
-        '.vm-dots i.on': { background: c('dorado'), width: '42px' },
-        '.vm-tip': { fontSize: '11px', letterSpacing: '.16em', textTransform: 'uppercase', color: c('gray') },
-        '.vm-ig': { fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', textTransform: 'uppercase', color: c('amber'), textDecoration: 'none', borderBottom: `2px solid ${c('dorado')}`, paddingBottom: '4px' },
-        'button:focus-visible, a:focus-visible': { outline: `2px solid ${c('dorado')}`, outlineOffset: '3px' },
-        '@media (hover: hover) and (pointer: fine)': {
-          '.vm-pl:hover': { transform: 'scale(1.08)' },
-          '.vm-ar button:hover': { background: c('amber'), borderColor: c('amber'), color: c('brownDark') },
-        },
-        '@media (max-width: 980px)': {
-          '.vm-wrap': { gridTemplateColumns: '1fr', gap: '26px', justifyItems: 'center', textAlign: 'center' },
-          '.vm-side': { order: -1 }, '.vm-m': { justifyContent: 'center' },
-          '.vm-yr': { fontSize: '84px' }, '.vm-side h3': { fontSize: '38px' },
-          '.vm-ctl': { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' },
-          '.vm-cnt': { display: 'none' }, '.vm-tip': { width: '100%', textAlign: 'center' },
-        },
-        '@media (prefers-reduced-motion: reduce)': { '.vm-card': { transition: 'none' } },
-      }}
+      as="section" id="videos" ref={rootRef} position="relative" bg="brand.dark" overflow="clip" fontFamily={FONT}
+      px={{ base: 5, md: 12, lg: 20 }} py={{ base: 16, md: 24 }}
     >
-      <Box maxW="1300px" mx="auto">
-        <div className="vm-k vm-anim">Highlights · {playerData.socialMedia[0]?.handle}</div>
-        <h2 className="vm-h2 vm-anim">Videos</h2>
+      <Box maxW="1300px" mx="auto" mb={{ base: '28px', md: '44px' }}>
+        <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Highlights · {playerData.socialMedia[0]?.handle}</Text>
+        <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Videos</Heading>
       </Box>
 
-      <div className="vm-wrap">
-        <div className="vm-side vm-anim" aria-live="polite">
-          <span className="vm-yr">{shortYear(v)}</span>
-          <h3>{v.title}</h3>
-          <div className="vm-m"><img src={playerData.logoCurrentClub} alt="" /><span>{playerData.currentClub} · {v.league}</span></div>
-        </div>
+      <Grid
+        maxW="1300px" mx="auto" alignItems="center" justifyItems={{ base: 'center', lg: 'stretch' }} textAlign={{ base: 'center', lg: 'left' }}
+        templateColumns={{ base: '1fr', lg: '1fr auto 1fr' }} gap={{ base: '26px', lg: '56px' }}
+      >
+        {/* Texto que sigue a la carta activa */}
+        <Box data-anim aria-live="polite" order={{ base: -1, lg: 0 }}>
+          <Text as="span" display="block" mb="10px" fontSize={{ base: '84px', lg: 'clamp(90px,10vw,170px)' }} fontWeight={700} lineHeight={0.8} color="transparent" sx={{ WebkitTextStroke: `2px ${c('dorado')}` }}>
+            {shortYear(v)}
+          </Text>
+          <Heading as="h3" fontFamily="inherit" fontSize={{ base: '38px', lg: 'clamp(40px,4.6vw,76px)' }} fontWeight={700} lineHeight={0.9} textTransform="uppercase" color={c('amber')}>
+            {v.title}
+          </Heading>
+          <Flex align="center" justify={{ base: 'center', lg: 'flex-start' }} gap="12px" mt="20px" fontSize="13px" letterSpacing=".1em" textTransform="uppercase" color={c('gray')}>
+            <Image src={playerData.logoCurrentClub} alt="" boxSize="34px" objectFit="contain" />
+            <span>{playerData.currentClub} · {v.league}</span>
+          </Flex>
+        </Box>
 
-        <div
-          className="vm-deck vm-anim"
-          role="group"
-          aria-roledescription="carrusel"
-          aria-label="Videos"
-          tabIndex={0}
+        {/* Mazo de cartas */}
+        <Box
+          data-anim position="relative" w="min(360px, 78vw)" sx={{ aspectRatio: '9/16', touchAction: 'pan-y', userSelect: 'none' }}
+          role="group" aria-roledescription="carrusel" aria-label="Videos" tabIndex={0}
+          _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
           onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
+          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         >
           {videos.map((vid, i) => {
             const top = i === at
             return (
-              <div key={vid.id} className="vm-card" style={cardStyle(i)} aria-hidden={!top}>
-                <img src={vid.cover || vid.thumbnail} alt={vid.fullTitle} draggable={false} />
-                <div className="vm-tp"><img src={playerData.logoCurrentClub} alt="" />{playerData.currentClub}<span>{shortYear(vid)}</span></div>
-                <button
-                  type="button"
-                  className="vm-pl"
-                  tabIndex={top ? 0 : -1}
-                  aria-label={`Reproducir ${vid.fullTitle}`}
+              <Box
+                key={vid.id} style={cardStyle(i)} aria-hidden={!top}
+                position="absolute" inset={0} borderRadius="22px" overflow="hidden" bg={c('brownDark')} boxShadow="0 24px 60px rgba(0,0,0,.35)"
+                cursor="grab" _active={{ cursor: 'grabbing' }} willChange="transform"
+                transition={`transform .6s ${EASE}, opacity .4s, filter .6s`}
+                sx={{ '@media (prefers-reduced-motion: reduce)': { transition: 'none' } }}
+                _after={{ content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', bg: 'linear-gradient(180deg,#0A1A3B66,transparent 26%,transparent 55%,#0A1A3Be6)' }}
+              >
+                <Image src={vid.cover || vid.thumbnail} alt={vid.fullTitle} draggable={false} w="100%" h="100%" objectFit="cover" pointerEvents="none" />
+                <Flex position="absolute" top="16px" left="16px" right="16px" zIndex={2} align="center" gap="10px" color="#fff" fontSize="12px" fontWeight={700} letterSpacing=".06em">
+                  <Image src={playerData.logoCurrentClub} alt="" boxSize="30px" borderRadius="full" bg="#fff" objectFit="contain" p="3px" />
+                  {playerData.currentClub}
+                  <Text as="span" ml="auto" fontWeight={500} opacity={0.8} fontSize="10px" letterSpacing=".2em" textTransform="uppercase">{shortYear(vid)}</Text>
+                </Flex>
+                <IconButton
+                  data-play variant="unstyled" display="grid" placeItems="center" minW={0}
+                  position="absolute" left="50%" top="50%" zIndex={2} boxSize="74px" m="-37px 0 0 -37px" borderRadius="full"
+                  bg="#ffffffe6" color="#123FC4" boxShadow="0 0 0 10px #ffffff33" transition={`transform .3s ${EASE}`}
+                  tabIndex={top ? 0 : -1} aria-label={`Reproducir ${vid.fullTitle}`}
+                  _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+                  sx={fine({ '&:hover': { transform: 'scale(1.08)' } })}
                   onClick={() => { if (!moved.current) setOpenVideo(vid) }}
-                >
-                  <PlayIcon />
-                </button>
-                <div className="vm-bt"><b>{vid.title}</b><small>{vid.league}</small></div>
+                  icon={<Box ml="4px" display="grid"><PlayIcon /></Box>}
+                />
+                <Box position="absolute" left="18px" right="18px" bottom="18px" zIndex={2} color="#fff">
+                  <Text as="b" display="block" fontSize="22px" lineHeight={1} textTransform="uppercase">{vid.title}</Text>
+                  <Text as="small" display="block" mt="6px" fontSize="11px" letterSpacing=".14em" textTransform="uppercase" opacity={0.75}>{vid.league}</Text>
+                </Box>
                 {top && (
                   <>
-                    <span className="vm-stamp l" style={{ opacity: Math.max(0, -drag / 90) }}>Siguiente</span>
-                    <span className="vm-stamp r" style={{ opacity: Math.max(0, drag / 90) }}>Anterior</span>
+                    <Text as="span" sx={stamp} right="20px" color={c('dorado')} transform="rotate(12deg)" style={{ opacity: Math.max(0, -drag / 90) }}>Siguiente</Text>
+                    <Text as="span" sx={stamp} left="20px" color="#fff" transform="rotate(-12deg)" style={{ opacity: Math.max(0, drag / 90) }}>Anterior</Text>
                   </>
                 )}
-              </div>
+              </Box>
             )
           })}
-        </div>
+        </Box>
 
-        <div className="vm-ctl vm-anim">
-          <div className="vm-cnt"><b>{String(at + 1).padStart(2, '0')}</b>de {n} reels</div>
-          <div className="vm-dots" aria-hidden="true">{videos.map((vid, i) => <i key={vid.id} className={i === at ? 'on' : ''} />)}</div>
-          <div className="vm-ar">
-            <button type="button" aria-label="Video anterior" onClick={() => go(-1)}>←</button>
-            <button type="button" aria-label="Video siguiente" onClick={() => go(1)}>→</button>
-          </div>
-          <span className="vm-tip">Deslizá la carta o usá las flechas</span>
-          <a className="vm-ig" href={`https://www.instagram.com/reel/${v.instagramId}/`} target="_blank" rel="noopener noreferrer">Ver en Instagram ↗</a>
-        </div>
-      </div>
+        {/* Controles */}
+        <Flex data-anim direction={{ base: 'row', lg: 'column' }} flexWrap="wrap" align={{ base: 'center', lg: 'flex-start' }} justify={{ base: 'center', lg: 'flex-start' }} gap={{ base: '16px', lg: '22px' }}>
+          <Box display={{ base: 'none', lg: 'block' }} fontSize="12px" letterSpacing=".24em" textTransform="uppercase" color={c('gray')}>
+            <Text as="b" display="block" fontSize="54px" letterSpacing={0} color={c('amber')} lineHeight={1}>{String(at + 1).padStart(2, '0')}</Text>
+            de {n} reels
+          </Box>
+          <Flex gap="6px" aria-hidden="true">
+            {videos.map((vid, i) => (
+              <Box key={vid.id} as="i" h="4px" borderRadius="2px" w={i === at ? '42px' : '22px'} bg={i === at ? c('dorado') : c('amberLight')} transition={`background .3s, width .4s ${EASE}`} />
+            ))}
+          </Flex>
+          <Flex gap="10px">
+            <IconButton
+              variant="unstyled" display="grid" placeItems="center" minW={0} boxSize="56px" borderRadius="full" fontSize="20px" {...ring}
+              aria-label="Video anterior" onClick={() => go(-1)} icon={<span>←</span>}
+              transition="background .25s, color .25s" _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+              sx={fine({ '&:hover': { bg: c('amber'), borderColor: c('amber'), color: c('brownDark') } })}
+            />
+            <IconButton
+              variant="unstyled" display="grid" placeItems="center" minW={0} boxSize="56px" borderRadius="full" fontSize="20px" {...ring} bg={c('dorado')} color="#fff"
+              aria-label="Video siguiente" onClick={() => go(1)} icon={<span>→</span>}
+              transition="background .25s, color .25s" _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+              sx={fine({ '&:hover': { bg: c('amber'), borderColor: c('amber'), color: c('brownDark') } })}
+            />
+          </Flex>
+          <Text as="span" w={{ base: '100%', lg: 'auto' }} textAlign={{ base: 'center', lg: 'left' }} fontSize="11px" letterSpacing=".16em" textTransform="uppercase" color={c('gray')}>
+            Deslizá la carta o usá las flechas
+          </Text>
+          <Link
+            href={`https://www.instagram.com/reel/${v.instagramId}/`} isExternal fontSize="12px" fontWeight={700} letterSpacing=".16em" textTransform="uppercase" color={c('amber')}
+            borderBottom="2px solid" borderColor={c('dorado')} pb="4px" _hover={{ textDecoration: 'none' }}
+            _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+          >
+            Ver en Instagram ↗
+          </Link>
+        </Flex>
+      </Grid>
 
       {/* Modal con el reel embebido de Instagram */}
       <AnimatePresence>

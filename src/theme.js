@@ -63,7 +63,11 @@ const dev = {
   cream: '#E8D5A3',
 }
 
+// Corte de tablet / mobile de las secciones nuevas: "tab" = más de 820 px
+const breakpoints = { base: '0em', xs: '23.76em', sm: '30em', mob: '37.51em', md: '48em', tab: '51.26em', lg: '62em', xl: '80em', '2xl': '96em' }
+
 const theme = extendTheme({
+  breakpoints,
   colors: { brand, dev },
   fonts: {
     heading:   `'Rowan-Bold', sans-serif`,

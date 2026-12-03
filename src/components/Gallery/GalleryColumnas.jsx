@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box } from '@chakra-ui/react'
+import { Box, Button, Flex, Grid, Heading, Image, Text, useMediaQuery } from '@chakra-ui/react'
+import { keyframes } from '@emotion/react'
 import { AnimatePresence } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
 import { Lightbox } from './GallerySection'
+import { FONT, EASE, c, fine } from '../../utils/ui'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -14,21 +16,10 @@ gsap.registerPlugin(ScrollTrigger)
 // foto abre el visor. Con movimiento reducido queda quieto y se recorre con
 // scroll. En el celular son 2 columnas. Colores del tema (brand.*).
 
-const c = (t) => `var(--chakra-colors-brand-${t})`
-const ease = 'cubic-bezier(0.23,1,0.32,1)'
+const up = keyframes`from { transform: translateY(0) } to { transform: translateY(-50%) }`
+const down = keyframes`from { transform: translateY(-50%) } to { transform: translateY(0) }`
 const SPEED = [42, 56, 48, 62]
 const RATIOS = ['4/5', '3/4', '1/1', '4/5', '2/3']
-
-function useIsNarrow(q = '(max-width: 640px)') {
-  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(q)
-    const on = () => setM(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [q])
-  return m
-}
 
 export default function GalleryColumnas() {
   const photos = playerData.gallery
@@ -37,7 +28,7 @@ export default function GalleryColumnas() {
   const [paused, setPaused] = useState(false)
   const [touchHold, setTouchHold] = useState(false)
   const [lightbox, setLightbox] = useState(null)
-  const narrow = useIsNarrow()
+  const [narrow] = useMediaQuery('(max-width: 640px)')
   const rootRef = useRef(null)
 
   const list = photos.map((p, i) => ({ ...p, i })).filter((p) => filt === 'Todas' || p.category === filt)
@@ -57,7 +48,7 @@ export default function GalleryColumnas() {
   useEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.gc-anim', {
+      gsap.from('[data-anim]', {
         y: 36, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08,
         scrollTrigger: { trigger: rootRef.current, start: 'top 75%', once: true },
       })
@@ -68,96 +59,92 @@ export default function GalleryColumnas() {
   const total = photos.length
   const stopped = paused || touchHold
 
+  const focus = { outline: '3px solid', outlineColor: c('dorado'), outlineOffset: '2px' }
+
   return (
     <Box
-      as="section"
-      id="galeria"
-      ref={rootRef}
-      bg="brand.dark"
-      px={{ base: 5, md: 12, lg: 20 }}
-      py={{ base: 16, md: 24 }}
-      overflow="clip"
-      sx={{
-        fontFamily: "Nippo, 'Barlow', system-ui, sans-serif",
-        '.gc-lay': { display: 'grid', gridTemplateColumns: 'minmax(0,320px) minmax(0,1fr)', gap: '56px', alignItems: 'center', maxWidth: '1300px', margin: '0 auto' },
-        '.gc-k': { fontFamily: 'mono', fontSize: '10px', letterSpacing: '.28em', textTransform: 'uppercase', color: c('bone') },
-        '.gc-h2': { fontFamily: 'heading', fontWeight: 700, fontSize: { base: '4xl', lg: '5xl' }, lineHeight: 1, color: c('amber'), marginBottom: '22px' },
-        '.gc-p': { color: c('gray'), fontSize: '15px', lineHeight: 1.6, maxWidth: '34ch' },
-        '.gc-count': { marginTop: '26px', display: 'flex', alignItems: 'baseline', gap: '10px' },
-        '.gc-count b': { fontSize: '72px', fontWeight: 700, lineHeight: 0.85, color: c('amber'), fontVariantNumeric: 'tabular-nums' },
-        '.gc-count small': { fontSize: '11px', letterSpacing: '.2em', textTransform: 'uppercase', color: c('gray') },
-        '.gc-chips': { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '26px' },
-        '.gc-chip': { fontSize: '11px', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', padding: '10px 14px', borderRadius: '999px', border: `1px solid ${c('amberLight')}`, color: c('gray'), transition: `background .25s ${ease}, color .25s ${ease}` },
-        '.gc-chip[aria-pressed="true"]': { background: c('dorado'), borderColor: c('dorado'), color: '#fff' },
-        '.gc-pause': { marginTop: '18px', fontSize: '11px', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', borderBottom: `2px solid ${c('dorado')}`, color: c('bone'), paddingBottom: '4px' },
-        '.gc-wall': {
-          position: 'relative', height: '680px', display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '14px', overflow: 'hidden',
-          WebkitMaskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)', maskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)',
-        },
-        '.gc-col': { minWidth: 0 },
-        '.gc-trk': { display: 'flex', flexDirection: 'column', gap: '14px', animation: 'gcUp var(--d) linear infinite', willChange: 'transform' },
-        '.gc-col:nth-of-type(even) .gc-trk': { animationName: 'gcDown' },
-        '@keyframes gcUp': { from: { transform: 'translateY(0)' }, to: { transform: 'translateY(-50%)' } },
-        '@keyframes gcDown': { from: { transform: 'translateY(-50%)' }, to: { transform: 'translateY(0)' } },
-        '.gc-wall:hover .gc-trk, .gc-wall.stop .gc-trk': { animationPlayState: 'paused' },
-        '.gc-it': { position: 'relative', display: 'block', width: '100%', borderRadius: '8px', overflow: 'hidden', cursor: 'zoom-in', background: c('brown') },
-        '.gc-it img': { display: 'block', width: '100%', height: 'auto', objectFit: 'cover', transition: `transform .6s ${ease}, filter .4s` },
-        '.gc-it span': { position: 'absolute', left: '10px', bottom: '10px', fontSize: '10px', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: '#fff', background: '#050C1Aa6', padding: '5px 8px', borderRadius: '4px', opacity: 0, transform: 'translateY(6px)', transition: `opacity .3s, transform .4s ${ease}` },
-        '.gc-it:focus-visible, .gc-chip:focus-visible, .gc-pause:focus-visible': { outline: `3px solid ${c('dorado')}`, outlineOffset: '2px' },
-        '@media (hover: hover) and (pointer: fine)': {
-          '.gc-wall:hover .gc-it img': { filter: 'saturate(.6) brightness(.8)' },
-          '.gc-wall .gc-it:hover img': { filter: 'none', transform: 'scale(1.05)' },
-          '.gc-it:hover span': { opacity: 1, transform: 'none' },
-        },
-        '@media (max-width: 980px)': { '.gc-lay': { gridTemplateColumns: '1fr', gap: '28px' }, '.gc-p': { maxWidth: 'none' }, '.gc-count': { marginTop: '16px' }, '.gc-count b': { fontSize: '52px' } },
-        '@media (max-width: 640px)': { '.gc-wall': { height: '540px', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '10px' }, '.gc-trk': { gap: '10px' } },
-        '@media (prefers-reduced-motion: reduce)': { '.gc-trk': { animation: 'none' }, '.gc-wall': { overflowY: 'auto' }, '.gc-pause': { display: 'none' } },
-      }}
+      as="section" id="galeria" ref={rootRef} bg="brand.dark" overflow="clip" fontFamily={FONT}
+      px={{ base: 5, md: 12, lg: 20 }} py={{ base: 16, md: 24 }}
     >
-      <div className="gc-lay">
-        <div>
-          <div className="gc-k gc-anim">Fotos · {playerData.currentClub}</div>
-          <h2 className="gc-h2 gc-anim">Galería</h2>
-          <p className="gc-p gc-anim">Partidos, festejos y el equipo, en un muro que no se queda quieto. Pasá el mouse para frenarlo y tocá una foto para verla grande.</p>
-          <div className="gc-count gc-anim"><b>{String(list.length).padStart(2, '0')}</b><small>{list.length === 1 ? 'foto' : 'fotos'}</small></div>
-          <div className="gc-chips gc-anim" role="group" aria-label="Filtrar fotos">
+      <Grid maxW="1300px" mx="auto" alignItems="center" templateColumns={{ base: '1fr', lg: 'minmax(0,320px) minmax(0,1fr)' }} gap={{ base: '28px', lg: '56px' }}>
+        <Box>
+          <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Fotos · {playerData.currentClub}</Text>
+          <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')} mb="22px">Galería</Heading>
+          <Text data-anim color={c('gray')} fontSize="15px" lineHeight={1.6} maxW={{ base: 'none', lg: '34ch' }}>
+            Partidos, festejos y el equipo, en un muro que no se queda quieto. Pasá el mouse para frenarlo y tocá una foto para verla grande.
+          </Text>
+          <Flex data-anim align="baseline" gap="10px" mt={{ base: '16px', lg: '26px' }}>
+            <Text as="b" fontSize={{ base: '52px', lg: '72px' }} fontWeight={700} lineHeight={0.85} color={c('amber')} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+              {String(list.length).padStart(2, '0')}
+            </Text>
+            <Text as="small" fontSize="11px" letterSpacing=".2em" textTransform="uppercase" color={c('gray')}>{list.length === 1 ? 'foto' : 'fotos'}</Text>
+          </Flex>
+          <Flex data-anim role="group" aria-label="Filtrar fotos" wrap="wrap" gap="8px" mt="26px">
             {cats.map((k) => (
-              <button key={k} type="button" className="gc-chip" aria-pressed={filt === k} onClick={() => setFilt(k)}>{k}</button>
+              <Button
+                key={k} type="button" variant="unstyled" h="auto" minW={0} px="14px" py="10px" borderRadius="full" border="1px solid"
+                fontSize="11px" fontWeight={700} letterSpacing=".18em" textTransform="uppercase" transition={`background .25s ${EASE}, color .25s ${EASE}`}
+                borderColor={filt === k ? c('dorado') : c('amberLight')} bg={filt === k ? c('dorado') : 'transparent'} color={filt === k ? '#fff' : c('gray')}
+                aria-pressed={filt === k} onClick={() => setFilt(k)} _focusVisible={focus}
+              >
+                {k}
+              </Button>
             ))}
-          </div>
-          <button type="button" className="gc-pause gc-anim" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+          </Flex>
+          <Button
+            data-anim type="button" variant="unstyled" h="auto" minW={0} mt="18px" pb="4px" borderRadius={0} borderBottom="2px solid" borderColor={c('dorado')} color={c('bone')}
+            fontSize="11px" fontWeight={700} letterSpacing=".18em" textTransform="uppercase" aria-pressed={paused} onClick={() => setPaused((p) => !p)} _focusVisible={focus}
+            sx={{ '@media (prefers-reduced-motion: reduce)': { display: 'none' } }}
+          >
             {paused ? 'Reanudar el muro' : 'Pausar el muro'}
-          </button>
-        </div>
+          </Button>
+        </Box>
 
-        <div
-          className={`gc-wall gc-anim${stopped ? ' stop' : ''}`}
-          aria-label="Fotos"
-          onTouchStart={() => setTouchHold(true)}
-          onTouchEnd={() => setTouchHold(false)}
+        {/* Muro de columnas */}
+        <Grid
+          data-anim role="group" aria-label="Fotos" position="relative" overflow="hidden"
+          h={{ base: '540px', mob: '680px' }} templateColumns={{ base: 'repeat(2, minmax(0,1fr))', mob: 'repeat(4, minmax(0,1fr))' }} gap={{ base: '10px', mob: '14px' }}
+          onTouchStart={() => setTouchHold(true)} onTouchEnd={() => setTouchHold(false)}
+          sx={{
+            WebkitMaskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)', maskImage: 'linear-gradient(transparent,#000 12%,#000 88%,transparent)',
+            '@media (prefers-reduced-motion: reduce)': { overflowY: 'auto' },
+            ...fine({ '&:hover [data-track]': { animationPlayState: 'paused' }, '&:hover [data-photo] img': { filter: 'saturate(.6) brightness(.8)' } }),
+          }}
         >
           {columns.map((seq, ci) => (
-            <div className="gc-col" key={`${filt}-${ci}`}>
-              <div className="gc-trk" style={{ '--d': `${SPEED[ci]}s` }}>
+            <Box key={`${filt}-${ci}`} minW={0}>
+              <Flex
+                data-track direction="column" gap={{ base: '10px', mob: '14px' }} willChange="transform"
+                animation={`${ci % 2 ? down : up} ${SPEED[ci]}s linear infinite`}
+                sx={{ animationPlayState: stopped ? 'paused' : 'running', '@media (prefers-reduced-motion: reduce)': { animation: 'none' } }}
+              >
                 {[0, 1].map((dup) => seq.map((p, k) => (
-                  <button
-                    key={`${dup}-${k}-${p.id}`}
-                    type="button"
-                    className="gc-it"
-                    tabIndex={dup ? -1 : 0}
-                    aria-hidden={dup ? true : undefined}
-                    aria-label={dup ? undefined : `Ver foto: ${p.alt}`}
-                    onClick={() => setLightbox(p.i)}
+                  <Box
+                    as="button" type="button" data-photo key={`${dup}-${k}-${p.id}`} position="relative" display="block" w="100%" borderRadius="8px" overflow="hidden" cursor="zoom-in" bg={c('brown')}
+                    tabIndex={dup ? -1 : 0} aria-hidden={dup ? true : undefined} aria-label={dup ? undefined : `Ver foto: ${p.alt}`}
+                    onClick={() => setLightbox(p.i)} _focusVisible={focus}
+                    sx={fine({
+                      '&:hover img': { filter: 'none', transform: 'scale(1.05)' },
+                      '&:hover [data-tag]': { opacity: 1, transform: 'none' },
+                    })}
                   >
-                    <img src={p.src} alt={dup ? '' : p.alt} loading="lazy" style={{ aspectRatio: RATIOS[p.i % RATIOS.length] }} />
-                    <span>{p.category}</span>
-                  </button>
+                    <Image
+                      src={p.src} alt={dup ? '' : p.alt} loading="lazy" display="block" w="100%" h="auto" objectFit="cover"
+                      transition={`transform .6s ${EASE}, filter .4s`} style={{ aspectRatio: RATIOS[p.i % RATIOS.length] }}
+                    />
+                    <Text
+                      as="span" data-tag position="absolute" left="10px" bottom="10px" px="8px" py="5px" borderRadius="4px" bg="#050C1Aa6" color="#fff"
+                      fontSize="10px" fontWeight={700} letterSpacing=".18em" textTransform="uppercase" opacity={0} transform="translateY(6px)" transition={`opacity .3s, transform .4s ${EASE}`}
+                    >
+                      {p.category}
+                    </Text>
+                  </Box>
                 )))}
-              </div>
-            </div>
+              </Flex>
+            </Box>
           ))}
-        </div>
-      </div>
+        </Grid>
+      </Grid>
 
       <AnimatePresence>
         {lightbox !== null && (

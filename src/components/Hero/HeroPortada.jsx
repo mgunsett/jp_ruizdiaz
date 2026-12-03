@@ -1,10 +1,12 @@
 import { useRef, useEffect } from 'react'
-import { Box } from '@chakra-ui/react'
+import { Box, Flex, Grid, Heading, Image, Link, Text } from '@chakra-ui/react'
+import { keyframes } from '@emotion/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { playerData } from '../../data/playerData'
 import useMatches from '../../hooks/useMatches'
 import { teamCode as code, shieldOf } from '../../utils/matches'
+import { FONT, EASE, c, fine } from '../../utils/ui'
 import heroPhoto from '@assets/hero-portada.webp'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -16,199 +18,203 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 // y la foto de cancha a la derecha. En mobile la foto va arriba y el texto abajo.
 // Los colores salen del tema (brand.*), así sigue a PALETTE de theme.js.
 
-const c = (t) => `var(--chakra-colors-brand-${t})`
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v)
+
+const blink = keyframes`50% { opacity: 0.25 }`
 
 function Crest({ team }) {
   const src = shieldOf(team)
-  if (src) return <img src={src} alt={`Escudo de ${team.name}`} />
-  return <i aria-hidden="true">{(team?.name || '?').charAt(0)}</i>
+  const size = { base: '24px', mob: '34px' }
+  if (src) return <Image src={src} alt={`Escudo de ${team.name}`} boxSize={size} objectFit="contain" />
+  return (
+    <Box as="i" aria-hidden="true" boxSize={size} display="grid" placeItems="center" borderRadius="full" border="1px solid" borderColor={c('amberLight')}
+      fontStyle="normal" fontWeight={700} fontSize="14px" color={c('gray')}>
+      {(team?.name || '?').charAt(0)}
+    </Box>
+  )
 }
 
 function Ticket({ kind, match }) {
   if (!match) return null
   const last = kind === 'last'
   const score = last && isNum(match.homeScore) && isNum(match.awayScore)
+  const abbr = { fontSize: { base: '10px', mob: '13px' }, fontWeight: 700, letterSpacing: { base: '.04em', mob: '.1em' }, color: c('bone'), display: { base: 'none', xs: 'block' } }
   return (
-    <div className="t">
-      <header><b>{last ? 'Último' : 'Próximo'}</b><span>{match.date}</span></header>
-      <div className="sc">
+    <Box
+      px={{ base: '10px', mob: '16px' }} pt={{ base: '10px', mob: '12px' }} pb={{ base: '12px', mob: '14px' }} minW={0}
+      borderLeft={last ? 'none' : '1px solid'} borderColor={c('amberLight')} bg={last ? 'transparent' : c('bgRef')}
+    >
+      <Flex as="header" justify="space-between" align="center" gap={2} color={c('gray')} whiteSpace="nowrap" fontWeight={700} textTransform="uppercase" fontSize={{ base: '8px', mob: '10px' }} letterSpacing={{ base: '.14em', mob: '.22em' }}>
+        <Text
+          as="b" color={last ? c('amber') : c('dorado')}
+          _before={last ? undefined : { content: '""', display: 'inline-block', w: '6px', h: '6px', borderRadius: 'full', bg: c('dorado'), mr: '6px', verticalAlign: '1px', animation: `${blink} 1.4s infinite` }}
+        >
+          {last ? 'Último' : 'Próximo'}
+        </Text>
+        <span>{match.date}</span>
+      </Flex>
+      <Grid templateColumns={{ base: 'auto auto auto', xs: 'auto 1fr auto 1fr auto' }} justifyContent={{ base: 'space-between', xs: 'stretch' }} alignItems="center" gap={{ base: '5px', mob: '8px' }} mt={{ base: '8px', mob: '10px' }}>
         <Crest team={match.home} />
-        <span>{code(match.home?.name)}</span>
-        {score
-          ? <strong aria-label={`${match.home.name} ${match.homeScore}, ${match.away.name} ${match.awayScore}`}>{match.homeScore}<i>-</i>{match.awayScore}</strong>
-          : <em>VS</em>}
-        <span>{code(match.away?.name)}</span>
+        <Text sx={abbr}>{code(match.home?.name)}</Text>
+        {score ? (
+          <Text as="strong" fontSize={{ base: '18px', mob: '26px' }} fontWeight={700} lineHeight={1} color={c('bone')} whiteSpace="nowrap" sx={{ fontVariantNumeric: 'tabular-nums' }}
+            aria-label={`${match.home.name} ${match.homeScore}, ${match.away.name} ${match.awayScore}`}>
+            {match.homeScore}<Box as="span" color={c('gray')} mx="4px">-</Box>{match.awayScore}
+          </Text>
+        ) : (
+          <Text as="em" fontStyle="normal" fontSize={{ base: '10px', mob: '12px' }} fontWeight={700} letterSpacing={{ base: '.08em', mob: '.16em' }} color={c('dorado')}>VS</Text>
+        )}
+        <Text sx={abbr} textAlign="right">{code(match.away?.name)}</Text>
         <Crest team={match.away} />
-      </div>
-      <small>{[match.competition, last ? 'Final' : match.stadium].filter(Boolean).join(' · ')}</small>
-    </div>
+      </Grid>
+      <Text as="small" display="block" mt={{ base: '6px', mob: '8px' }} fontSize={{ base: '8px', mob: '10px' }} letterSpacing={{ base: '.08em', mob: '.14em' }} textTransform="uppercase" color={c('gray')} whiteSpace="nowrap" overflow="hidden" textOverflow="ellipsis">
+        {[match.competition, last ? 'Final' : match.stadium].filter(Boolean).join(' · ')}
+      </Text>
+    </Box>
   )
 }
 
 const season = (label) => playerData.seasonStats.find((s) => s.label === label)?.value
 
+function Stat({ value, text, accent }) {
+  return (
+    <Box borderTop="1px solid" borderColor={c('amberLight')} pt="12px">
+      <Text as="b" display="block" fontSize={{ base: '30px', tab: '46px' }} fontWeight={700} lineHeight={1} color={accent ? c('dorado') : c('amber')}>{value}</Text>
+      <Text as="small" display="block" mt="6px" fontSize={{ base: '9px', tab: '11px' }} letterSpacing={{ base: '.06em', tab: '.12em' }} textTransform="uppercase" color={c('gray')} lineHeight={1.4}>{text}</Text>
+    </Box>
+  )
+}
+
 export default function HeroPortada() {
   const rootRef = useRef(null)
   const { matches } = useMatches()
-  const [first, ...rest] = [playerData.fullName, playerData.fullName2]
   const year = new Date().getFullYear()
+  const surname = [playerData.fullName, playerData.fullName2].filter(Boolean).join(' ')
 
   useEffect(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('[data-rv]', { y: 28, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07, delay: 0.15 })
-      gsap.from('.hp-ph img', { scale: 1.1, opacity: 0, duration: 2, ease: 'expo.out' })
-      gsap.from('.hp-seam', { scaleY: 0, duration: 1, ease: 'expo.out', delay: 0.4 })
+      gsap.from('[data-photo]', { scale: 1.1, opacity: 0, duration: 2, ease: 'expo.out' })
+      gsap.from('[data-seam]', { scaleY: 0, duration: 1, ease: 'expo.out', delay: 0.4 })
     }, rootRef)
     return () => mm.revert()
   }, [])
 
   return (
-    <Box
+    <Grid
       as="section"
       id="hero"
       ref={rootRef}
-      className="hp"
-      sx={{
-        '--sv': '1vh',
-        '@supports (height: 1svh)': { '--sv': '1svh' },
-        position: 'relative',
-        height: 'calc(100 * var(--sv))',
-        minHeight: '640px',
-        overflow: 'clip',
-        background: c('brown'),
-        display: 'grid',
-        gridTemplateColumns: '1fr 46%',
-        fontFamily: "Nippo, 'Barlow', system-ui, sans-serif",
-        color: c('bone'),
-
-        '.hp-ph': { position: 'relative', gridColumn: 2, overflow: 'hidden', background: c('brownDark') },
-        '.hp-ph img': { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '58% 50%' },
-        '.hp-ph:after': { content: '""', position: 'absolute', inset: 0, background: 'linear-gradient(0deg,#0A1A3B99 0%,transparent 30%)' },
-
-        '.hp-seam': {
-          position: 'absolute', top: 0, bottom: 0, left: '54%', width: '44px', marginLeft: '-22px', zIndex: 4,
-          background: c('dorado'), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transformOrigin: 'top',
-        },
-        '.hp-seam span': { writingMode: 'vertical-rl', transform: 'rotate(180deg)', fontSize: '11px', fontWeight: 700, letterSpacing: '.4em', textTransform: 'uppercase', whiteSpace: 'nowrap' },
-
-        '.hp-txt': { position: 'relative', zIndex: 5, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '100px 70px 50px 60px', minWidth: 0 },
-        '.hp-mast': {
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `2px solid ${c('amber')}`, paddingBottom: '12px',
-          fontSize: '11px', fontWeight: 700, letterSpacing: '.28em', textTransform: 'uppercase', color: c('amber'),
-        },
-        '.hp-mast span:last-of-type': { color: c('gray'), fontWeight: 500 },
-        '.hp-claim': { marginTop: '26px', fontSize: '13px', fontWeight: 700, letterSpacing: '.3em', textTransform: 'uppercase', color: c('dorado') },
-        h1: { marginTop: '10px', fontWeight: 700, textTransform: 'uppercase', lineHeight: 0.82, color: c('amber') },
-        'h1 .n1': { display: 'block', fontSize: 'clamp(40px,5vw,84px)', color: c('bone'), fontWeight: 500 },
-        'h1 .n2': { display: 'block', fontSize: 'clamp(72px,8.6vw,156px)', marginLeft: '-.05em' },
-        '.hp-lines': { display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '22px', marginTop: '28px' },
-        '.hp-lines div': { borderTop: `1px solid ${c('amberLight')}`, paddingTop: '12px' },
-        '.hp-lines b': { display: 'block', fontSize: '46px', fontWeight: 700, lineHeight: 1, color: c('amber') },
-        '.hp-lines div:nth-of-type(2) b': { color: c('dorado') },
-        '.hp-lines small': { display: 'block', marginTop: '6px', fontSize: '11px', letterSpacing: '.12em', textTransform: 'uppercase', color: c('gray'), lineHeight: 1.4 },
-        '.hp-bio': { maxWidth: '460px', marginTop: '26px', color: c('gray'), fontSize: '15px', lineHeight: 1.6, fontWeight: 300 },
-
-        // Matchbox: último y próximo partido (de /admin)
-        '.hp-mb': { display: 'grid', gridTemplateColumns: '1fr 1fr', border: `1px solid ${c('amberLight')}`, borderRadius: '6px', overflow: 'hidden', marginTop: '22px' },
-        '.hp-mb .t': { padding: '12px 16px 14px', minWidth: 0 },
-        '.hp-mb .t + .t': { borderLeft: `1px solid ${c('amberLight')}`, background: c('bgRef') },
-        '.hp-mb header': { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '10px', fontWeight: 700, letterSpacing: '.22em', textTransform: 'uppercase', color: c('gray'), whiteSpace: 'nowrap' },
-        '.hp-mb header b': { color: c('amber') },
-        '.hp-mb .t + .t header b': { color: c('dorado') },
-        '.hp-mb .t + .t header b:before': { content: '""', display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', background: c('dorado'), marginRight: '6px', verticalAlign: '1px', animation: 'hpBlink 1.4s infinite' },
-        '@keyframes hpBlink': { '50%': { opacity: 0.25 } },
-        '.hp-mb .sc': { display: 'grid', gridTemplateColumns: 'auto 1fr auto 1fr auto', alignItems: 'center', gap: '8px', marginTop: '10px' },
-        '.hp-mb .sc img, .hp-mb .sc i': { width: '34px', height: '34px', objectFit: 'contain' },
-        '.hp-mb .sc i': { display: 'grid', placeItems: 'center', borderRadius: '50%', border: `1px solid ${c('amberLight')}`, fontStyle: 'normal', fontWeight: 700, fontSize: '14px', color: c('gray') },
-        '.hp-mb .sc span': { fontSize: '13px', fontWeight: 700, letterSpacing: '.1em', color: c('bone') },
-        '.hp-mb .sc span:nth-of-type(2)': { textAlign: 'right' },
-        '.hp-mb .sc strong': { fontSize: '26px', fontWeight: 700, lineHeight: 1, color: c('bone'), fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-        '.hp-mb .sc strong i': { all: 'unset', color: c('gray'), margin: '0 4px' },
-        '.hp-mb .sc em': { fontStyle: 'normal', fontSize: '12px', fontWeight: 700, letterSpacing: '.16em', color: c('dorado') },
-        '.hp-mb small': { display: 'block', marginTop: '8px', fontSize: '10px', letterSpacing: '.14em', textTransform: 'uppercase', color: c('gray'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-
-        '.hp-foot': { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', marginTop: '26px' },
-        '.hp-who': { display: 'flex', alignItems: 'center', gap: '12px', fontSize: '12px', fontWeight: 500, letterSpacing: '.12em', textTransform: 'uppercase', color: c('bone') },
-        '.hp-who img': { height: '40px', width: 'auto' },
-        '.hp-who em': { fontStyle: 'normal', display: 'block', color: c('gray'), fontSize: '10px', letterSpacing: '.2em' },
-        '.hp-btn': { fontWeight: 700, fontSize: '12px', letterSpacing: '.2em', textTransform: 'uppercase', padding: '15px 24px', borderRadius: '4px', background: c('dorado'), color: '#fff', textDecoration: 'none', whiteSpace: 'nowrap' },
-        '.hp-btn:focus-visible': { outline: `2px solid ${c('dorado')}`, outlineOffset: '3px' },
-        '@media (hover: hover) and (pointer: fine)': { '.hp-btn': { transition: 'transform .25s cubic-bezier(0.23,1,0.32,1)' }, '.hp-btn:hover': { transform: 'translateY(-2px)' } },
-
-        // Pantallas bajas de escritorio: todo un poco más chico para que entre
-        '@media (max-height: 860px) and (min-width: 821px)': { '.hp-bio': { display: 'none' } },
-        '@media (max-height: 780px) and (min-width: 821px)': {
-          '.hp-txt': { paddingTop: '84px', paddingBottom: '36px' }, '.hp-claim': { marginTop: '16px' },
-          'h1 .n1': { fontSize: 'clamp(34px,4vw,64px)' }, 'h1 .n2': { fontSize: 'clamp(64px,7.4vw,120px)' },
-          '.hp-lines': { marginTop: '18px' }, '.hp-lines b': { fontSize: '36px' }, '.hp-mb': { marginTop: '14px' }, '.hp-foot': { marginTop: '14px' },
-        },
-
-        '@media (max-width: 820px)': {
-          gridTemplateColumns: '1fr', gridTemplateRows: '52% 48%', minHeight: '760px',
-          '.hp-ph': { gridColumn: 1, gridRow: 1 },
-          '.hp-ph img': { objectPosition: '60% 50%' },
-          '.hp-seam': { left: 0, right: 0, top: '52%', bottom: 'auto', width: 'auto', height: '30px', margin: '-15px 0 0', transformOrigin: 'left' },
-          '.hp-seam span': { writingMode: 'horizontal-tb', transform: 'none', fontSize: '9px', letterSpacing: '.3em' },
-          '.hp-txt': { gridRow: 2, padding: '28px 20px 22px' },
-          '.hp-mast, .hp-bio': { display: 'none' },
-          '.hp-claim': { marginTop: 0, fontSize: '10px' },
-          'h1 .n1': { fontSize: '8vw' }, 'h1 .n2': { fontSize: '12.5vw', whiteSpace: 'nowrap' },
-          '.hp-lines': { gap: '12px', marginTop: '16px' }, '.hp-lines b': { fontSize: '30px' }, '.hp-lines small': { fontSize: '9px', letterSpacing: '.06em' },
-          '.hp-foot': { marginTop: '16px' }, '.hp-who img': { height: '30px' }, '.hp-who': { fontSize: '10px' },
-          '.hp-btn': { padding: '12px 16px', fontSize: '10px' },
-        },
-        '@media (max-width: 600px)': {
-          '.hp-mb': { marginTop: '16px' }, '.hp-mb .t': { padding: '10px 10px 12px' },
-          '.hp-mb header': { fontSize: '8px', letterSpacing: '.14em' },
-          '.hp-mb .sc': { gap: '5px', marginTop: '8px' },
-          '.hp-mb .sc img, .hp-mb .sc i': { width: '24px', height: '24px' },
-          '.hp-mb .sc span': { fontSize: '10px', letterSpacing: '.04em' },
-          '.hp-mb .sc strong': { fontSize: '18px' }, '.hp-mb .sc em': { fontSize: '10px', letterSpacing: '.08em' },
-          '.hp-mb small': { fontSize: '8px', letterSpacing: '.08em', marginTop: '6px' },
-        },
-        '@media (max-width: 380px)': {
-          '.hp-mb .sc span': { display: 'none' },
-          '.hp-mb .sc': { gridTemplateColumns: 'auto auto auto', justifyContent: 'space-between' },
-        },
-      }}
+      position="relative"
+      h="calc(100 * var(--sv))"
+      minH={{ base: '760px', tab: '640px' }}
+      overflow="clip"
+      bg={c('brown')}
+      color={c('bone')}
+      fontFamily={FONT}
+      templateColumns={{ base: '1fr', tab: '1fr 46%' }}
+      templateRows={{ base: '52% 48%', tab: 'none' }}
+      sx={{ '--sv': '1vh', '@supports (height: 1svh)': { '--sv': '1svh' } }}
     >
-      <div className="hp-txt">
-        <div>
-          <div className="hp-mast" data-rv><span>{playerData.displayName} {playerData.fullName2} · Edición {year}</span><span>N.º {playerData.number}</span></div>
-          <p className="hp-claim" data-rv>El {playerData.number} que desborda</p>
-          <h1 data-rv>
-            <span className="n1">{playerData.name}</span>
-            <span className="n2">{first} {rest.join(' ')}</span>
-          </h1>
-          <div className="hp-lines" data-rv>
-            <div><b>{season('Partidos')}</b><small>Partidos en la temporada</small></div>
-            <div><b>{season('Goles')}</b><small>Goles con la camiseta {playerData.number}</small></div>
-            <div><b>{season('Valoración')}</b><small>Valoración promedio</small></div>
-          </div>
-          <p className="hp-bio" data-rv>{playerData.bio}</p>
-        </div>
-        <div>
-          <div className="hp-mb" data-rv role="group" aria-label="Partidos">
+      {/* Texto */}
+      <Flex
+        direction="column" justify="space-between" position="relative" zIndex={5} minW={0}
+        gridRow={{ base: 2, tab: 'auto' }}
+        pt={{ base: '28px', tab: '100px' }} pb={{ base: '22px', tab: '50px' }} pl={{ base: '20px', tab: '60px' }} pr={{ base: '20px', tab: '70px' }}
+        sx={{ '@media (max-height: 780px) and (min-width: 821px)': { pt: '84px', pb: '36px' } }}
+      >
+        <Box>
+          <Flex data-rv display={{ base: 'none', tab: 'flex' }} justify="space-between" align="center" borderBottom="2px solid" borderColor={c('amber')} pb="12px" color={c('amber')} fontSize="11px" fontWeight={700} letterSpacing=".28em" textTransform="uppercase">
+            <span>{playerData.displayName} {playerData.fullName2} · Edición {year}</span>
+            <Text as="span" color={c('gray')} fontWeight={500}>N.º {playerData.number}</Text>
+          </Flex>
+
+          <Text data-rv mt={{ base: 0, tab: '26px' }} fontSize={{ base: '10px', tab: '13px' }} fontWeight={700} letterSpacing=".3em" textTransform="uppercase" color={c('dorado')}
+            sx={{ '@media (max-height: 780px) and (min-width: 821px)': { mt: '16px' } }}>
+            El {playerData.number} que desborda
+          </Text>
+
+          <Heading data-rv as="h1" mt="10px" fontFamily="inherit" fontWeight={700} textTransform="uppercase" lineHeight={0.82} color={c('amber')}>
+            <Text as="span" display="block" fontWeight={500} color={c('bone')}
+              fontSize={{ base: '8vw', tab: 'clamp(40px,5vw,84px)' }}
+              sx={{ '@media (max-height: 780px) and (min-width: 821px)': { fontSize: 'clamp(34px,4vw,64px)' } }}>
+              {playerData.name}
+            </Text>
+            <Text as="span" display="block" ml="-.05em" whiteSpace={{ base: 'nowrap', tab: 'normal' }}
+              fontSize={{ base: '12.5vw', tab: 'clamp(72px,8.6vw,156px)' }}
+              sx={{ '@media (max-height: 780px) and (min-width: 821px)': { fontSize: 'clamp(64px,7.4vw,120px)' } }}>
+              {surname}
+            </Text>
+          </Heading>
+
+          <Grid data-rv templateColumns="repeat(3, 1fr)" gap={{ base: '12px', tab: '22px' }} mt={{ base: '16px', tab: '28px' }}>
+            <Stat value={season('Partidos')} text="Partidos en la temporada" />
+            <Stat value={season('Goles')} text={`Goles con la camiseta ${playerData.number}`} accent />
+            <Stat value={season('Valoración')} text="Valoración promedio" />
+          </Grid>
+
+          <Text data-rv display="none" mt="26px" maxW="460px" color={c('gray')} fontSize="15px" lineHeight={1.6} fontWeight={300}
+            sx={{ '@media (min-width: 821px) and (min-height: 861px)': { display: 'block' } }}>
+            {playerData.bio}
+          </Text>
+        </Box>
+
+        <Box>
+          <Grid data-rv role="group" aria-label="Partidos" templateColumns="1fr 1fr" border="1px solid" borderColor={c('amberLight')} borderRadius="6px" overflow="hidden" mt={{ base: '16px', tab: '22px' }}>
             <Ticket kind="last" match={matches.last} />
             <Ticket kind="next" match={matches.next} />
-          </div>
-          <div className="hp-foot" data-rv>
-            <div className="hp-who">
-              <img src={playerData.logoCurrentClub} alt="" />
-              <span>{playerData.currentClub}<em>{playerData.position} · {playerData.nationality}</em></span>
-            </div>
-            <a className="hp-btn" href="#videos">Ver jugadas</a>
-          </div>
-        </div>
-      </div>
-      <div className="hp-ph">
-        <img src={heroPhoto} alt={`${playerData.shortName} conduce la pelota con la camiseta ${playerData.number} de ${playerData.currentClub}`} fetchpriority="high" />
-      </div>
-      <div className="hp-seam" aria-hidden="true">
-        <span>{playerData.position} · {playerData.currentClub} · Temporada {year}</span>
-      </div>
-    </Box>
+          </Grid>
+
+          <Flex data-rv align="center" justify="space-between" gap="20px" mt={{ base: '16px', tab: '26px' }}>
+            <Flex align="center" gap="12px" fontSize={{ base: '10px', tab: '12px' }} fontWeight={500} letterSpacing=".12em" textTransform="uppercase">
+              <Image src={playerData.logoCurrentClub} alt="" h={{ base: '30px', tab: '40px' }} w="auto" />
+              <span>
+                {playerData.currentClub}
+                <Text as="em" fontStyle="normal" display="block" color={c('gray')} fontSize="10px" letterSpacing=".2em">{playerData.position} · {playerData.nationality}</Text>
+              </span>
+            </Flex>
+            <Link
+              href="#videos" bg={c('dorado')} color="#fff" borderRadius="4px" fontWeight={700} letterSpacing=".2em" textTransform="uppercase" whiteSpace="nowrap" textDecoration="none"
+              fontSize={{ base: '10px', tab: '12px' }} px={{ base: '16px', tab: '24px' }} py={{ base: '12px', tab: '15px' }}
+              _hover={{ textDecoration: 'none', color: '#fff' }}
+              _focusVisible={{ outline: '2px solid', outlineColor: c('dorado'), outlineOffset: '3px' }}
+              sx={{ ...fine({ transition: `transform .25s ${EASE}`, '&:hover': { transform: 'translateY(-2px)' } }) }}
+            >
+              Ver jugadas
+            </Link>
+          </Flex>
+        </Box>
+      </Flex>
+
+      {/* Foto */}
+      <Box
+        position="relative" overflow="hidden" bg={c('brownDark')}
+        gridColumn={{ base: 1, tab: 2 }} gridRow={{ base: 1, tab: 'auto' }}
+        _after={{ content: '""', position: 'absolute', inset: 0, bg: 'linear-gradient(0deg, #0A1A3B99 0%, transparent 30%)' }}
+      >
+        <Image
+          data-photo src={heroPhoto} fetchpriority="high"
+          alt={`${playerData.shortName} conduce la pelota con la camiseta ${playerData.number} de ${playerData.currentClub}`}
+          position="absolute" inset={0} w="100%" h="100%" objectFit="cover" objectPosition={{ base: '60% 50%', tab: '58% 50%' }}
+        />
+      </Box>
+
+      {/* Costura con el texto vertical (horizontal en mobile) */}
+      <Flex
+        data-seam aria-hidden="true" position="absolute" zIndex={4} align="center" justify="center" bg={c('dorado')} color="#fff"
+        top={{ base: '52%', tab: 0 }} bottom={{ base: 'auto', tab: 0 }} left={{ base: 0, tab: '54%' }} right={{ base: 0, tab: 'auto' }}
+        w={{ base: 'auto', tab: '44px' }} h={{ base: '30px', tab: 'auto' }} mt={{ base: '-15px', tab: 0 }} ml={{ base: 0, tab: '-22px' }}
+        transformOrigin={{ base: 'left', tab: 'top' }}
+      >
+        <Text
+          as="span" fontWeight={700} textTransform="uppercase" whiteSpace="nowrap"
+          fontSize={{ base: '9px', tab: '11px' }} letterSpacing={{ base: '.3em', tab: '.4em' }}
+          sx={{ writingMode: { base: 'horizontal-tb', tab: 'vertical-rl' }, transform: { base: 'none', tab: 'rotate(180deg)' } }}
+        >
+          {playerData.position} · {playerData.currentClub} · Temporada {year}
+        </Text>
+      </Flex>
+    </Grid>
   )
 }
