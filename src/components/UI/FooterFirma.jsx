@@ -66,11 +66,11 @@ export default function FooterFirma() {
   }, [])
 
   return (
-    <Box ref={ref} as="footer" bg={BAR_BG} fontFamily="Nippo, 'Barlow', system-ui, sans-serif" px={{ base: 5, md: 12, lg: '60px' }} pt={{ base: 11, md: 14 }} overflow="hidden" position="relative">
-      <Flex justify="space-between" align="flex-start" wrap="wrap" gap={6}>
+    <Box ref={ref} as="footer" bg={BAR_BG} fontFamily="Nippo, 'Barlow', system-ui, sans-serif" px={{ base: 5, md: 12, lg: '60px' }} pt={{ base: 12, md: 14 }} overflow="hidden" position="relative">
+      <Flex justify="space-between" align="flex-start" wrap="wrap" gap={{base:10, md:6}}>
         <Flex align="center" gap={{ base: 4, md: '18px' }}>
           <Image src={playerData.logoCurrentClub} alt={`Escudo de ${playerData.currentClub}`} boxSize={{ base: '52px', md: 'clamp(52px, 4.6vw, 68px)' }} objectFit="contain" />
-          <Text fontFamily="inherit" fontWeight="bold" fontSize={{ base: '22px', md: 'clamp(22px, 2.4vw, 24px)' }} lineHeight={1.05} textTransform="uppercase" color="brand.bone">
+          <Text fontFamily="inherit" fontWeight="bold" fontSize={{ base: '18px', md: 'clamp(22px, 2.4vw, 24px)' }} lineHeight={1.05} textTransform="uppercase" color="brand.bone">
             {playerData.position}
             <Box as="span" display="block" color="brand.amber">{playerData.nationality}</Box>
           </Text>
@@ -82,7 +82,7 @@ export default function FooterFirma() {
           onClick={toTop}
           align="center"
           gap={3}
-          fontSize="12px"
+          fontSize={{base:"10px", md:"12px"}}
           fontWeight="bold"
           letterSpacing="0.18em"
           textTransform="uppercase"
@@ -91,19 +91,19 @@ export default function FooterFirma() {
           sx={{ '@media (hover: hover) and (pointer: fine)': { '&:hover .up-ico': { transform: 'translateY(-4px)', bg: 'brand.amber', color: 'white' } } }}
         >
           Volver arriba
-          <Box className="up-ico" as="span" boxSize="54px" borderRadius="full" border="1.5px solid" borderColor="brand.amber" display="grid" placeItems="center" fontSize="20px" transition={`transform .35s ${EASE}, background .35s ${EASE}, color .35s ${EASE}`}>
+          <Box className="up-ico" as="span" boxSize={{base:'35px', md:'54px'}} borderRadius="full" border="1.5px solid" borderColor="brand.amber" display="grid" placeItems="center" fontSize="20px" transition={`transform .35s ${EASE}, background .35s ${EASE}, color .35s ${EASE}`}>
             ↑
           </Box>
         </Flex>
       </Flex>
 
-      <Flex gap={{ base: '18px', md: '26px' }} mt="30px" wrap="wrap">
+      <Flex gap={{ base: '18px', md: '26px' }} mt="30px" wrap="wrap" display={{base:'none', md:'flex'}}>
         {links.map((l) => (
           <Link
             key={l.url}
             href={l.url}
             isExternal
-            fontSize="12px"
+            fontSize={{base:"9px", md:"12px"}}
             letterSpacing="0.18em"
             textTransform="uppercase"
             color="brand.bone"
@@ -151,11 +151,11 @@ export default function FooterFirma() {
         pt={{ base: 4, md: '18px' }}
         pb={{ base: 5, md: '22px' }}
         justify="space-between"
-        align={{ base: 'flex-start', md: 'center' }}
+        align='center'
         direction={{ base: 'column', md: 'row' }}
-        gap={4}
+        gap={{base:6, md:4}}
       >
-        <Text fontFamily="inherit" fontSize="12px" letterSpacing="0.12em" textTransform="uppercase" color="brand.gray">
+        <Text fontFamily="inherit" textAlign={{base:'center', md:'none'}} fontSize={{base:"10px", md:"12px"}} letterSpacing="0.12em" textTransform="uppercase" color="brand.gray">
           © {new Date().getFullYear()} {playerData.shortName} · Todos los derechos reservados
         </Text>
 

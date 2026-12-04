@@ -547,9 +547,9 @@ export default function StatsSection() {
           <Box ref={titleRef}>
             <Text fontFamily='"mono", monospace' fontSize="10px" color="brand.bone"
                   textTransform="uppercase" letterSpacing="widest" >
-              {season ? `Temporada ${season.temporada}` : 'Temporada 2025 / 2026'}
+              {season ? `Temporada ${season.temporada}` : 'Temporada 2026'}
             </Text>
-            <Text as="h2" fontFamily="heading" fontWeight="bold" fontSize={{ base: '4xl', lg: '5xl' }}
+            <Text as="h2" fontFamily="heading" fontWeight="bold" fontSize={{ base: '5xl', lg: '5xl' }}
                   color="brand.amber" lineHeight={1}>
               Estadísticas
             </Text>

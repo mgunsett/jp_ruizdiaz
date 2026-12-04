@@ -44,7 +44,7 @@ function Fixture({ club, k, total }) {
 
       <Flex position="relative" flex={1} minH={{ base: '240px', md: '230px' }} direction="column" align="center" textAlign="center" pt={{ base: '28px', md: '22px' }} px="16px" pb="26px">
         <Image
-          src={club.logo} alt="" aria-hidden="true" loading="lazy" position="absolute" left="50%" bottom="-40px" boxSize="200px" ml="-100px"
+          src={club.logo} alt="" aria-hidden="true" loading="lazy" position="absolute" left="37%" bottom="-40px" boxSize="300px" ml="-100px"
           objectFit="contain" opacity={cur ? 0.12 : 0.07} pointerEvents="none" sx={{ filter: 'grayscale(1)' }}
         />
         <Flex
@@ -126,11 +126,11 @@ export function ClubsFichas() {
   }
 
   return (
-    <Box ref={rootRef} id="clubes" mt={{ base: 14, lg: 20 }} overflow="clip" fontFamily={FONT}>
+    <Box ref={rootRef} id="clubes" mt={{ base: 28, lg: 20 }} overflow="clip" fontFamily={FONT}>
       <Flex align="flex-end" justify="space-between" gap="20px" mb={{ base: '26px', md: '40px' }}>
         <Box>
           <Text fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Trayectoria</Text>
-          <Heading as="h3" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Clubes</Heading>
+          <Heading as="h3" fontFamily="heading" fontWeight={700} fontSize={{ base: '5xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Clubes</Heading>
         </Box>
         <Flex gap="10px">
           <IconButton {...arrow} aria-label="Clubes anteriores" isDisabled={edge.start} onClick={() => step(-1)} icon={<Arrow d="M10 3 5 8l5 5" />} />

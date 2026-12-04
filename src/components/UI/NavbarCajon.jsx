@@ -30,8 +30,7 @@ function Crest({ team }) {
 }
 
 const caps = { textTransform: 'uppercase', fontWeight: 500 }
-// Medidas del cajón que escalan con el alto del viewport (--sv = 1svh), para que
-// enlaces, próximo partido y redes entren enteros sin scroll en pantallas bajas.
+
 const vh = (min, k, max) => `clamp(${min}px, calc(${k} * var(--sv)), ${max}px)`
 const Kicker = ({ children }) => <Text fontSize="10px" letterSpacing=".3em" opacity={0.65} mb={vh(6, 1.4, 12)} sx={caps}>{children}</Text>
 
@@ -161,7 +160,7 @@ export default function NavbarCajon() {
               sx={fine({ '&:hover [data-label]': { transform: 'translateX(10px)' } })}
             >
               <Text as="span" data-label flex={1} transition={`transform .4s ${EASE}`}>{l.label}</Text>
-              <Text as="small" fontSize="11px" letterSpacing=".2em" opacity={active === l.href ? 1 : 0.6} sx={caps}>{String(i + 1).padStart(2, '0')}</Text>
+              
             </Flex>
           ))}
         </Box>

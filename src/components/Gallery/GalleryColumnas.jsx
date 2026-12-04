@@ -63,8 +63,8 @@ export default function GalleryColumnas() {
     >
       <Grid maxW="1300px" mx="auto" alignItems="center" templateColumns={{ base: '1fr', lg: 'minmax(0,320px) minmax(0,1fr)' }} gap={{ base: '28px', lg: '56px' }}>
         <Box>
-          <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Fotos · {playerData.currentClub}</Text>
-          <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')} mb={vh(14, 3, 22)}>Galería</Heading>
+          <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Fotos</Text>
+          <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize='5xl' lineHeight={1} color={c('amber')} mb={vh(14, 3, 22)}>Galería</Heading>
           
           
           <Flex data-anim role="group" aria-label="Filtrar fotos" wrap="wrap" gap="8px" mt={vh(16, 3.5, 26)}>

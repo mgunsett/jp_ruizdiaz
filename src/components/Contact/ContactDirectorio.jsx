@@ -18,21 +18,21 @@ function Row({ r }) {
     <ListItem data-rv>
       <Grid
         as="a" href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`${r.role}: ${r.name} (${r.handle}), abre Instagram`}
-        templateColumns={{ base: '56px 1fr', md: 'auto 1fr auto' }} gap={{ base: '16px', md: '24px' }} alignItems="center" py={vh(14, 3.2, 26)}
+        templateColumns={{ base: '56px minmax(0, 1fr) auto', md: 'auto 1fr auto' }} gap={{ base: '16px', md: '24px' }} alignItems="center" py={vh(14, 3.2, 26)}
         borderBottom="1px solid" borderColor={c('amberLight')} color={c('bone')} textDecoration="none" transition={`transform 220ms ${EASE}`} _focusVisible={focus}
         sx={fine({ '&:hover': { transform: 'translateX(14px)' }, '&:hover [data-cta]': { bg: c('dorado'), color: '#fff' } })}
       >
         <Box {...logo} color={c('dorado')} fontSize={{ base: '24px', md: '30px' }}>
           {r.isIg ? <FaInstagram aria-hidden="true" /> : r.image ? <Image src={r.image} alt="" boxSize="80%" objectFit="contain" /> : null}
         </Box>
-        <Box>
-          <Text fontSize="11px" letterSpacing=".22em" color={c('dorado')} sx={caps}>{r.role}</Text>
-          <Heading as="h3" mt="4px" fontFamily="inherit" fontWeight={500} textTransform="uppercase" lineHeight={1} fontSize={{ base: '26px', lg: 'clamp(26px, min(2.8vw, calc(6 * var(--sv, 1vh))), 34px)' }}>{r.name}</Heading>
+        <Box minW={0}>
+          <Text fontSize={{base:'8px', md:'11px'}} letterSpacing=".22em" color={c('dorado')} sx={caps}>{r.role}</Text>
+          <Heading as="h3" mt="4px" fontFamily="inherit" fontWeight={500} textTransform="uppercase" lineHeight={1} fontSize={{ base: '20px', lg: 'clamp(26px, min(2.8vw, calc(6 * var(--sv, 1vh))), 34px)' }}>{r.name}</Heading>
           <Text mt="6px" fontSize="14px" color={c('gray')}>{[r.handle].filter(Boolean).join(' · ')}</Text>
         </Box>
-        <Flex gridColumn={{ base: 2, md: 'auto' }} align="center" gap="10px" fontSize="13px" letterSpacing=".16em" color={c('dorado')} whiteSpace="nowrap" sx={caps}>
+        <Flex align="center" gap="10px" fontSize="13px" letterSpacing=".16em" color={c('dorado')} whiteSpace="nowrap" sx={caps}>
           <Box
-            as="i" data-cta aria-hidden="true" boxSize="44px" borderRadius="full" border="1.5px solid" borderColor={c('dorado')} display="grid" placeItems="center" fontSize="18px" fontStyle="normal"
+            as="i" data-cta aria-hidden="true" boxSize={{base:'35px', md:'44px'}} borderRadius="full" border="1.5px solid" borderColor={c('dorado')} display="grid" placeItems="center" fontSize={{base:'15px', md:"18px"}} fontStyle="normal"
             transition={`background 200ms ease, color 200ms ease, transform 140ms ${EASE}`}
           >
             <FiArrowUpRight />
@@ -71,7 +71,7 @@ export function ContactSection() {
       <Grid maxW="1400px" mx="auto" templateColumns={{ base: 'minmax(0,1fr)', lg: 'minmax(0,1fr) minmax(0,1.6fr)' }} gap={{ base: '28px', lg: '60px' }}>
         <Box data-rv>
           <Text fontSize="11px" letterSpacing=".24em" color={c('dorado')} sx={caps}>Redes</Text>
-          <Heading as="h2" fontFamily="inherit" fontWeight={700} textTransform="uppercase" lineHeight={0.9} color={c('amber')} fontSize={{ base: '56px', lg: 'clamp(40px, min(5.4vw, calc(11 * var(--sv, 1vh))), 84px)' }}>
+          <Heading as="h2" fontFamily="inherit" fontWeight={700} textTransform="uppercase" lineHeight={0.9} color={c('amber')} fontSize='5xl' mt="4px">
             Contacto
           </Heading>
           

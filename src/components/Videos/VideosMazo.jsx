@@ -123,8 +123,8 @@ export default function VideosMazo() {
       px={{ base: 5, md: 12, lg: 20 }} py={{ base: vh(48, 8, 64), md: vh(48, 9, 96) }}
     >
       <Box maxW="1300px" mx="auto" mb={vh(24, 5, 44)}>
-        <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Highlights · {playerData.socialMedia[0]?.handle}</Text>
-        <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '4xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Videos</Heading>
+        <Text data-anim fontFamily="mono" fontSize="10px" letterSpacing=".28em" textTransform="uppercase" color={c('bone')}>Highlights</Text>
+        <Heading data-anim as="h2" fontFamily="heading" fontWeight={700} fontSize={{ base: '5xl', lg: '5xl' }} lineHeight={1} color={c('amber')}>Videos</Heading>
       </Box>
 
       <Grid
@@ -133,6 +133,7 @@ export default function VideosMazo() {
       >
         {/* Texto que sigue a la carta activa */}
         <Box data-anim aria-live="polite" order={{ base: -1, lg: 0 }}>
+        
           <Text as="span" display="block" mb="10px" fontSize={{ base: vh(56, 10, 84), lg: 'clamp(72px, min(10vw, calc(20 * var(--sv, 1vh))), 170px)' }} fontWeight={700} lineHeight={0.8} color="transparent" sx={{ WebkitTextStroke: `2px ${c('dorado')}` }}>
             {shortYear(v)}
           </Text>

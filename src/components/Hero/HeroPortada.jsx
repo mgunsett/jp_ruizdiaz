@@ -133,25 +133,19 @@ export default function HeroPortada() {
             </Text>
           </Heading>
 
-          <Grid data-rv templateColumns="repeat(3, 1fr)" gap={{ base: '12px', tab: '22px' }} mt={{ base: '16px', tab: 'clamp(14px, calc(3 * var(--sv)), 28px)' }}>
+          <Grid display={{base: 'none', md: 'grid' }} data-rv templateColumns="repeat(3, 1fr)" gap={{ base: '12px', tab: '22px' }} mt={{ base: '16px', tab: 'clamp(14px, calc(3 * var(--sv)), 28px)' }}>
             <Stat value={season('Partidos')} text="Partidos en la temporada" />
             <Stat value={season('Goles')} text={`Goles `} accent />
             <Stat value={season('Valoración')} text="Valoración" />
           </Grid>
 
-          <Text data-rv display="none" mt="26px" maxW="460px" color={c('gray')} fontSize="15px" lineHeight={1.6} fontWeight={300}
-            sx={{ '@media (min-width: 821px) and (min-height: 861px)': { display: 'block' } }}>
-            {playerData.bio}
-          </Text>
-        </Box>
-
-        <Box>
-          <Flex data-rv align="center" justify="space-between" gap="20px" mt={{ base: '14px', tab: 'clamp(12px, calc(2.6 * var(--sv)), 26px)' }}>
+          
+          <Flex data-rv align="center" justify="space-between" gap="20px" mt={{ base: '24px', tab: 'clamp(12px, calc(2.6 * var(--sv)), 26px)' }}>
             <Flex align="center" gap="12px" fontSize={{ base: '10px', tab: '12px' }} fontWeight={500} letterSpacing=".12em" textTransform="uppercase">
-              <Image src={playerData.logoCurrentClub} alt="" h={{ base: '30px', tab: '40px' }} w="auto" />
+              <Image src={playerData.logoCurrentClub} alt="" h={{ base: '45px', tab: '40px' }} w="auto" />
               <span>
                 {playerData.currentClub}
-                <Text as="em" fontStyle="normal" display="block" color={c('gray')} fontSize="10px" letterSpacing=".2em">{playerData.position} · {playerData.nationality}</Text>
+                <Text as="em" fontStyle="normal" display="block" color={c('gray')} fontSize={{ base: '7px', tab: '10px' }} letterSpacing=".2em">{playerData.position} · {playerData.nationality}</Text>
               </span>
             </Flex>
             <Link
@@ -164,6 +158,10 @@ export default function HeroPortada() {
               Ver jugadas
             </Link>
           </Flex>
+        </Box>
+
+        <Box>
+          
           <Grid data-rv role="group" aria-label="Partidos" templateColumns="1fr 1fr" border="1px solid" borderColor={c('amberLight')} borderRadius="6px" overflow="hidden" mt={{ base: '14px', tab: 'clamp(10px, calc(2.2 * var(--sv)), 22px)' }}>
             <Ticket kind="last" match={matches.last} />
             <Ticket kind="next" match={matches.next} />
@@ -186,7 +184,7 @@ export default function HeroPortada() {
 
       {/* Costura con el texto vertical (horizontal en mobile) */}
       <Flex
-        data-seam aria-hidden="true" position="absolute" zIndex={4} align="center" justify="center" bg={c('dorado')} color="#fff"
+        data-seam aria-hidden="true" display={{ base: 'none', tab: 'flex' }} position="absolute" zIndex={4} align="center" justify="center" bg={c('dorado')} color="#fff"
         top={{ base: '52%', tab: 0 }} bottom={{ base: 'auto', tab: 0 }} left={{ base: 0, tab: '54%' }} right={{ base: 0, tab: 'auto' }}
         w={{ base: 'auto', tab: '44px' }} h={{ base: '30px', tab: 'auto' }} mt={{ base: '-15px', tab: 0 }} ml={{ base: 0, tab: '-22px' }}
         transformOrigin={{ base: 'left', tab: 'top' }}
